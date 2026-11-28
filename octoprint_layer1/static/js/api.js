@@ -299,6 +299,8 @@ export class OctoClient extends Emitter {
   version() { return this.get('api/version'); }
   /** Pi health from this plugin (CPU temperature, power, network, disk): see sysinfo.py. */
   sysinfo() { return this.get('plugin/layer1/sysinfo'); }
+  /** The programs using the most CPU and memory: { processes: [{ name, count, cpu, mem }], count } (see processes.py). */
+  processes() { return this.get('plugin/layer1/processes'); }
   /** Prints that ended, newest first, from this plugin: { entries, total, stats } (see history.py). */
   history(limit = 100) { return this.get(`plugin/layer1/history?limit=${limit}`); }
   /** Maintenance tasks from this plugin: { tasks, due } (see maintenance.py). */

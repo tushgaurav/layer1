@@ -1,11 +1,13 @@
 // Health (from More): how the computer OctoPrint runs on is holding up. Four meters (CPU use,
 // CPU temperature, memory, storage), then the power supply and throttling since boot, then
 // load, swap, uptime and cores. Read-only, and it asks /sysinfo only while it is open.
+// The header's Processes button lists the programs using the most (processes.js).
 
 import { icon } from '../icons.js';
 import { refs, setText, setHTML, setData, setStyle, esc, clamp, fmtDuration } from '../util.js';
 import { openSheet } from '../ui.js';
 import { setHostModel } from '../host.js';
+import { openProcesses } from './processes.js';
 
 const POLL_MS = 3000;
 const FIRST_GAP_MS = 1200; // CPU use is the change between two readings, so the second comes sooner
@@ -58,7 +60,8 @@ export function openHealth(ctx) {
   return openSheet({
     title: 'Health',
     render(body, sheet) {
-      sheet.head.insertAdjacentHTML('beforeend', '<span class="hmodel" data-r="model"></span>');
+      sheet.head.insertAdjacentHTML('beforeend', `<span class="hmodel" data-r="model"></span><button class="chipbtn" data-a="procs">${icon('list')}Processes</button>`);
+      sheet.head.querySelector('[data-a="procs"]').addEventListener('click', () => openProcesses(ctx));
       body.innerHTML = `
         <div class="health">
           <div class="hmeters">

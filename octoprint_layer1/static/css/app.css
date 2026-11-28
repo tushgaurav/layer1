@@ -542,6 +542,25 @@ body.portrait #stage { visibility: hidden; }
 .hkv .kv:nth-child(n + 3) { border-top: 1px solid var(--hair); }
 .hkv .kv b { font-family: var(--mono); font-feature-settings: "ss09"; font-weight: 500; letter-spacing: -0.03em; }
 
+/* processes (Health's header): five rows, program then CPU and memory. The sort picked in
+   the header (.trange, as on the temperature graph) also lights its column. */
+.procs { height: 100%; display: flex; flex-direction: column; gap: 4px; }
+.proc-head, .proc { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; column-gap: 8px; align-items: center; }
+.proc-head { flex: none; height: 18px; padding: 0 12px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.proc-head [data-col] { text-align: right; }
+.proc-head .active { color: var(--signal-fg); }
+.proclist { flex: 1; min-height: 0; background: var(--surface); box-shadow: var(--edge); border-radius: var(--r); padding: 0 12px; overflow: hidden; }
+.proc { height: 41px; }
+.proc + .proc { border-top: 1px solid var(--hair); }
+.pname { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.pname b, .pname small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pname b { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.pname small { font-size: 11.5px; color: var(--text-3); }
+.pval { text-align: right; font-family: var(--mono); font-feature-settings: "ss09"; font-size: 15px; font-weight: 500; letter-spacing: -0.04em; color: var(--text-2); white-space: nowrap; }
+.pval.active { color: var(--text); font-weight: 600; }
+.pval small { font-size: 11px; font-weight: 500; letter-spacing: -0.02em; color: var(--text-3); margin-left: 2px; }
+.proc-empty { height: 100%; display: grid; place-items: center; text-align: center; font-size: 13px; color: var(--text-3); padding: 0 12px; }
+
 /* display sheet: theme picker, each with a tiny preview of that theme (fixed colours on purpose) */
 .theme-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .theme-opt { border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--edge); padding: 9px 10px 10px; display: flex; flex-direction: column; align-items: stretch; text-align: left; }

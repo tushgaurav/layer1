@@ -472,6 +472,24 @@ export class MockClient extends Emitter {
   system() { return this._ok(null); }
   version() { return this._ok({ server: '1.11.3', text: 'OctoPrint 1.11.3 (demo)' }); }
 
+  processes() {
+    const busy = this.state === 'printing';
+    const j = (v, spread) => Math.round((v + Math.random() * spread) * 10) / 10;
+    const MB = 1048576;
+    return this._ok({
+      count: 143,
+      processes: [
+        { name: 'Chromium', count: 7, cpu: j(busy ? 9 : 2.5, 4), mem: 318 * MB },
+        { name: 'OctoPrint', count: 1, cpu: j(busy ? 14 : 1.2, 3), mem: 164 * MB },
+        { name: 'camera-streamer', count: 1, cpu: j(3.5, 2), mem: 22 * MB },
+        { name: 'Xorg', count: 1, cpu: j(0.8, 1.5), mem: 41 * MB },
+        { name: 'haproxy', count: 2, cpu: j(0.1, 0.4), mem: 9 * MB },
+        { name: 'systemd-journal', count: 1, cpu: j(0, 0.3), mem: 15 * MB },
+        { name: 'NetworkManager', count: 1, cpu: j(0, 0.2), mem: 12 * MB },
+      ],
+    });
+  }
+
   sysinfo() {
     const busy = this.state === 'printing';
     return this._ok({

@@ -26,7 +26,7 @@ import flask
 import octoprint.plugin
 from octoprint.access.permissions import Permissions
 
-from . import after_print, history, maintenance, sysinfo
+from . import after_print, history, maintenance, processes, sysinfo
 
 # What the printer keys fall back to when the settings leave them empty and OctoPrint's
 # printer profile can't be read: the values of OctoPrint's own default profile.
@@ -277,6 +277,13 @@ class Layer1Plugin(  # nosemgrep: SEC-API-0003
         # The blueprint is public (see above), so this route checks for itself: it needs
         # the screen's application key, like every OctoPrint API call the page makes.
         return _json_response(sysinfo.collect(self._settings.global_get_basefolder("uploads")))
+
+    @octoprint.plugin.BlueprintPlugin.route("/processes", methods=["GET"])
+    @Permissions.STATUS.require(403)
+    def top_processes(self):
+        # The Processes page (from Health) polls this only while it is open. Program names
+        # only, never command lines (see processes.py). null when there is no /proc.
+        return _json_response(processes.top())
 
     @octoprint.plugin.BlueprintPlugin.route("/setup", methods=["GET"])
     @Permissions.SETTINGS.require(403)

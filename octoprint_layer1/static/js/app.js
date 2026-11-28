@@ -4,7 +4,7 @@
 // URL options
 //   ?demo[=printing|paused|finished|heating|offline|error]  simulated printer
 //   ?page=files|heat|move|more|calibrate|pair               open a screen at start
-//   ?sheet=tune|after|filament|level|printer|system|display|network|phone|quick|temps|history|maintenance|lock|locked|health
+//   ?sheet=tune|after|filament|level|printer|system|display|network|phone|quick|temps|history|maintenance|lock|locked|health|processes
 //                                                           open a sheet at start (quick = the status bar's quick info,
 //                                                           lock = the Lock Screen settings, locked = lock the screen)
 //   ?sheet=finished|asleep|shutdown                         demo only: the print-finished card, a sleeping screen,
@@ -48,6 +48,7 @@ import { openHistory } from './sheets/history.js';
 import { openMaintenance, initMaintenance } from './sheets/maintenance.js';
 import { openLockSettings } from './sheets/lock.js';
 import { openHealth } from './sheets/health.js';
+import { openProcesses } from './sheets/processes.js';
 import { initLock, lockScreen } from './lock.js';
 import { initSleep, sleep, wake } from './sleep.js';
 import { showFinished, closeFinished } from './sheets/finished.js';
@@ -58,7 +59,7 @@ const SCREENS = [home, files, heat, move, more];
 const SHEETS = {
   tune: openTune, after: openAfterPrint, filament: openFilament, level: openLevel, printer: openPrinter, system: openSystem, display: openDisplay,
   network: openNetwork, phone: openPhone, quick: openQuickInfo, temps: openTemps, history: openHistory,
-  maintenance: openMaintenance, lock: openLockSettings, locked: lockScreen, health: openHealth,
+  maintenance: openMaintenance, lock: openLockSettings, locked: lockScreen, health: openHealth, processes: openProcesses,
 };
 
 let lastError = '';
