@@ -476,11 +476,14 @@ export class MockClient extends Emitter {
     const busy = this.state === 'printing';
     return this._ok({
       model: 'Raspberry Pi 4 Model B Rev 1.4',
+      cpu: Math.round(((busy ? 28 : 4) + Math.random() * 12) * 10) / 10,
+      cpuFreq: { cur: busy ? 1800 : 600, max: 1800 },
       cpuTemp: (busy ? 54 : 47) + Math.round(Math.random() * 20) / 10,
       throttled: 0,
       load: [busy ? 0.62 : 0.18, 0.4, 0.31],
       cores: 4,
       mem: { total: 1945 * 1048576, available: 1310 * 1048576 },
+      swap: { total: 100 * 1048576, free: 88 * 1048576 },
       disk: { total: 29.1 * 1073741824, free: 18.4 * 1073741824 },
       uptime: 3 * 86400 + 4 * 3600 + 17 * 60,
       net: {

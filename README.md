@@ -37,6 +37,7 @@ tablet, or a phone turned sideways.
 - **Tune while printing:** speed modes, flow rate, and part fan
 - **Print history:** every print that finished, failed, or was stopped, with totals and Print Again (earlier prints are imported from OctoPrint)
 - **Maintenance reminders:** tasks like oiling the Z screw or checking belts, each due after so many hours of printing; a dot on More when one is due, and Mark Done to start its count again
+- **Health page:** CPU use, clock and temperature, memory, storage and swap, plus under-voltage or throttling now and since boot, so you can tell whether the Pi is the reason a print stuttered
 - **Lock screen:** shows the print big from across the room; hold to unlock, with optional auto-lock after 1, 5, or 15 minutes
 - **Print finished card:** a camera photo of the part, time taken vs. the estimate, filament used, bed cool-down, and Print Again
 - **Screen sleep:** goes dark after 2–30 minutes without a touch; a tap wakes it, and so does a print finishing, failing, or pausing

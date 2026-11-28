@@ -1,6 +1,7 @@
 # coding=utf-8
-"""Raspberry Pi health for the quick-info panel and the network page: CPU temperature,
-power/throttling, network (with the Wi-Fi name), memory, disk and uptime. Also
+"""Raspberry Pi health for the quick-info panel, the Health page and the network page: CPU
+use, clock and temperature, power/throttling, network (with the Wi-Fi name), memory, swap,
+disk and uptime. Also
 whether the kiosk service is installed, for the setup page in OctoPrint's settings.
 
 Everything is read from /proc and /sys (no extra packages), except the Wi-Fi name,
@@ -244,19 +245,100 @@ def network():
     }
 
 
-def parse_meminfo(text):
-    """{'total': bytes, 'available': bytes} from the text of /proc/meminfo."""
+def _meminfo_bytes(text, keys):
     values = {}
     for line in (text or "").splitlines():
         key, _, rest = line.partition(":")
-        if key in ("MemTotal", "MemAvailable"):
+        if key in keys:
             try:
                 values[key] = int(rest.split()[0]) * 1024
             except (IndexError, ValueError):
                 pass
+    return values
+
+
+def parse_meminfo(text):
+    """{'total': bytes, 'available': bytes} from the text of /proc/meminfo."""
+    values = _meminfo_bytes(text, ("MemTotal", "MemAvailable"))
     if "MemTotal" not in values:
         return None
     return {"total": values["MemTotal"], "available": values.get("MemAvailable")}
+
+
+def parse_swap(text):
+    """{'total': bytes, 'free': bytes} from the text of /proc/meminfo; a total of 0 means no swap."""
+    values = _meminfo_bytes(text, ("SwapTotal", "SwapFree"))
+    if "SwapTotal" not in values:
+        return None
+    return {"total": values["SwapTotal"], "free": values.get("SwapFree", 0)}
+
+
+def parse_cpu_times(text):
+    """(total, idle) jiffies of all CPUs together, from the first line of /proc/stat."""
+    for line in (text or "").splitlines():
+        cols = line.split()
+        if not cols or cols[0] != "cpu":
+            continue
+        try:
+            # user nice system idle iowait irq softirq steal; guest time is already in user
+            ticks = [int(v) for v in cols[1:9]]
+        except ValueError:
+            return None
+        if len(ticks) < 4:
+            return None
+        return sum(ticks), ticks[3] + (ticks[4] if len(ticks) > 4 else 0)
+    return None
+
+
+def cpu_percent(prev, cur):
+    """Busy share in % between two (total, idle) samples, or None."""
+    if not prev or not cur:
+        return None
+    total = cur[0] - prev[0]
+    idle = cur[1] - prev[1]
+    if total <= 0:
+        return None
+    return round(min(100.0, max(0.0, 100.0 * (total - idle) / total)), 1)
+
+
+# CPU use is the change between two /proc/stat samples, so each reading averages the time
+# since the one before (whoever asked: quick info, the Health page, another screen). That
+# needs no background thread and never makes a request wait for a second sample.
+_CPU_MIN_GAP = 0.5   # seconds; closer samples are too coarse to mean much, so reuse the last answer
+_CPU_MAX_GAP = 15.0  # seconds; an average over longer says little about now, so start over
+_cpu_last = {"at": None, "times": None, "percent": None}
+
+
+def cpu_usage():
+    """Busy share of all CPUs in %, averaged since the previous call, or None on the
+    first call (and after a long gap): the caller asks again a moment later."""
+    times = parse_cpu_times(_read("/proc/stat"))
+    if times is None:
+        return None
+    now = time.monotonic()
+    last = _cpu_last
+    if last["at"] is not None and now - last["at"] < _CPU_MIN_GAP:
+        return last["percent"]
+    fresh = last["at"] is not None and now - last["at"] <= _CPU_MAX_GAP
+    percent = cpu_percent(last["times"], times) if fresh else None
+    last.update(at=now, times=times, percent=percent)
+    return percent
+
+
+def cpu_freq():
+    """{'cur': MHz, 'max': MHz} of the first core, or None without cpufreq (some VMs, Docker)."""
+    base = "/sys/devices/system/cpu/cpu0/cpufreq/"
+
+    def mhz(name):
+        try:
+            return int(_read(base + name).strip()) // 1000  # the files are in kHz
+        except (AttributeError, ValueError):
+            return None
+
+    cur = mhz("scaling_cur_freq")
+    if cur is None:
+        return None
+    return {"cur": cur, "max": mhz("cpuinfo_max_freq")}
 
 
 def uptime():
@@ -301,13 +383,17 @@ def kiosk():
 
 
 def collect(disk_path):
+    meminfo = _read("/proc/meminfo")
     return {
         "model": model(),
+        "cpu": cpu_usage(),
+        "cpuFreq": cpu_freq(),
         "cpuTemp": cpu_temp(),
         "throttled": throttled(),
         "load": load(),
         "cores": os.cpu_count(),
-        "mem": parse_meminfo(_read("/proc/meminfo")),
+        "mem": parse_meminfo(meminfo),
+        "swap": parse_swap(meminfo),
         "disk": disk(disk_path),
         "uptime": uptime(),
         "net": network(),

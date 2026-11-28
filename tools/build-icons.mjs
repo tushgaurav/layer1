@@ -77,6 +77,8 @@ const ICONS = {
   ethernet: 'ethernet-port',
   cpu: 'cpu',
   disk: 'hard-drive',
+  memory: 'memory-stick',
+  health: 'activity',
   qr: 'qr-code',
   lock: 'lock',
   history: 'history',

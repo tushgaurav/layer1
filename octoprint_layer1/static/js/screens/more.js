@@ -11,6 +11,7 @@ import { openDisplay } from '../sheets/display.js';
 import { openHistory } from '../sheets/history.js';
 import { openMaintenance, dueNames } from '../sheets/maintenance.js';
 import { openLockSettings } from '../sheets/lock.js';
+import { openHealth } from '../sheets/health.js';
 
 export default {
   id: 'more',
@@ -23,14 +24,16 @@ export default {
       { icon: 'tune', title: 'Tune', open: openTune },
       { icon: 'camera', title: 'Camera', open: openLiveCamera },
       { icon: 'history', title: 'History', open: openHistory },
-      { icon: 'wrench', title: 'Maintenance', open: openMaintenance, badge: (s) => dueNames(s.maintenance).length },
+      { icon: 'wrench', title: 'Maintenance', open: openMaintenance, badge: (s) => dueNames(s.maintenance).length, wide: true },
       { icon: 'plug', title: 'Printer', open: openPrinter },
       { icon: 'power', title: 'System', open: openSystem },
       { icon: 'display', title: 'Display', open: openDisplay },
       { icon: 'lock', title: 'Lock', open: openLockSettings },
+      { icon: 'health', title: 'Health', open: openHealth, wide: true },
     ];
+    // a 4 x 3 grid: the two wide tiles take two cells each, so the long names fit
     el.innerHTML = `<div class="more">${tiles.map((t, i) => `
-      <button class="tile" data-i="${i}"><span class="ti">${icon(t.icon)}</span><b>${esc(t.title)}</b>${t.badge ? '<em class="badge hidden"></em>' : ''}</button>`).join('')}</div>`;
+      <button class="tile${t.wide ? ' wide' : ''}" data-i="${i}"><span class="ti">${icon(t.icon)}</span><b>${esc(t.title)}</b>${t.badge ? '<em class="badge hidden"></em>' : ''}</button>`).join('')}</div>`;
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-i]');
       if (b) tiles[+b.dataset.i].open(ctx);
