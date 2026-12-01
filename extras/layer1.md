@@ -54,11 +54,15 @@ attributes:
 
 ---
 
-Layer1 turns the small 3.5" SPI touchscreen on an OctoPi Raspberry Pi into a full printer
-display, in the style of the built-in screens on newer printers. The layout grows to fill a
-5" or 7" HDMI screen, a tablet, or a phone held sideways just as well. It runs full-screen in a
-Chromium kiosk on the Pi and talks to OctoPrint through its normal API, so permissions,
-safety checks and your other plugins all still apply.
+Layer1 is a full-screen touch interface for OctoPrint, made to feel like the built-in screens on
+today's printers: a live camera and a 3D view of the print, big readable progress, temperatures
+with graphs, a file browser with thumbnails, and everything else a step or two away. It gives
+any printer OctoPrint can drive the kind of display you'd expect on a much newer machine.
+
+It's made for the small 3.5" (480x320) touchscreen you can add to the Raspberry Pi running
+OctoPi, and the layout grows to fill a 5" or 7" HDMI screen, a tablet, or a phone held sideways
+just as well. On the Pi it runs full-screen in a Chromium kiosk and talks to OctoPrint through
+its normal API, so permissions, safety checks and your other plugins all still apply.
 
 It works with any printer OctoPrint can drive, and takes the printer's name and build volume
 from its OctoPrint printer profile.
