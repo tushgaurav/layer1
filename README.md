@@ -71,26 +71,27 @@ python -m http.server 8765
 
 Resize the window to see the layout adapt. At 480×320 you get exactly what the 3.5" screen shows.
 
-**Install on the Pi.** See the full setup guide:
-[docs/setup.md](docs/setup.md)
+**Install on the Pi.** Install the plugin from OctoPrint's Plugin Manager, then run the one
+command shown under Settings → Layer1. The full guide is at
+[layer1.nodebench.com/docs](https://layer1.nodebench.com/docs).
 
 ## Project structure
 
 ```
-octoprint_layer1/      The OctoPrint plugin; static/ is the touch UI itself
+octoprint_layer1/      The OctoPrint plugin; static/ is the touch UI itself, pi_setup/ the
+                       Pi installer (screen driver, kiosk service, diagnostics)
 pyproject.toml         Plugin packaging (pip installs from the repo root)
-pi-setup/              Shell scripts: screen driver, kiosk service, diagnostics
-tools/                 deploy.ps1 (Windows → Pi over SSH), build-icons.mjs, serve.py
-docs/                  Setup guide, screen setup, screenshots
+tools/                 deploy.ps1 (Windows → Pi over SSH), install-plugin.sh, build-icons.mjs, serve.py
+docs/                  Developer notes, screenshots
 extras/layer1.md       Draft listing for the OctoPrint Plugin Repository
-marketing/             The website (layer1.nodebench.com)
+marketing/             The website and user docs (layer1.nodebench.com)
 ```
 
 ## Development
 
 - **UI:** `http://<octopi>/plugin/layer1/`
 - **Config:** `~/.octoprint/data/layer1/config.json`, created on first load. The keys are
-  listed in [docs/setup.md](docs/setup.md#settings).
+  listed in the [settings docs](https://layer1.nodebench.com/docs/settings).
 - **History:** `~/.octoprint/data/layer1/history.json` holds prints that ended. It is seeded
   once from OctoPrint's per-file print logs and served at `/plugin/layer1/history`.
 - **Maintenance:** `~/.octoprint/data/layer1/maintenance.json` holds when each task's count

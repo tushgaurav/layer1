@@ -8,7 +8,7 @@
 #   sudo bash setup-screen.sh remove                 undo
 #
 # rotate: 90 = landscape (default), 270 = landscape upside down, 0/180 = portrait.
-# Reboot afterwards, then check with:  bash check-screen.sh
+# Reboot afterwards, then check with:  bash check-screen.sh   (in the same folder as this script)
 set -euo pipefail
 
 if [[ $EUID -ne 0 ]]; then

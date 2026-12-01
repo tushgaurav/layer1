@@ -1,3 +1,6 @@
+{#- The setup step: what Layer1 is, whether the screen is set up, and the one command that
+    sets it up. Everything longer (other screens, rotation, touch, troubleshooting) is in the
+    docs on the website. Shown in Settings > Layer1 and as a setup wizard step. -#}
 <h3>Layer1</h3>
 
 <p>
@@ -7,7 +10,7 @@
 </p>
 <p>
     <a class="btn btn-primary" href="plugin/layer1/" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Open Layer1</a>
-    <a class="btn" href="https://github.com/tushgaurav/layer1/blob/main/docs/setup.md" target="_blank" rel="noopener"><i class="fas fa-book"></i> Setup Guide</a>
+    <a class="btn" href="https://layer1.nodebench.com/docs" target="_blank" rel="noopener"><i class="fas fa-book"></i> Read the Docs</a>
 </p>
 
 <h4>Status</h4>
@@ -33,31 +36,19 @@
 
 <h4>Put it on the screen</h4>
 <p>
-    Run these on the Pi over SSH (<code>ssh pi@octopi.local</code>). Layer1 never changes your
-    system by itself; only these scripts do, when you run them.
+    Run this on the Pi over SSH (<code>ssh pi@octopi.local</code>), then reboot. It turns on the
+    driver for a 3.5" ILI9486 screen (Waveshare (A) and its clones) and installs the kiosk, which
+    opens Layer1 on the screen at boot. The script ships with this plugin, so nothing else needs
+    downloading.
 </p>
-<ol>
-    <li>
-        Get the setup scripts:
-        <pre>git clone https://github.com/tushgaurav/layer1 ~/layer1</pre>
-    </li>
-    <li>
-        Turn on the screen driver, then reboot. The built-in <code>piscreen</code> driver works for most
-        ILI9486 screens (Waveshare (A) and its clones). For others, see
-        <a href="https://github.com/tushgaurav/layer1/blob/main/docs/screen-setup.md" target="_blank" rel="noopener">screen setup</a>.
-        <pre>sudo bash ~/layer1/pi-setup/setup-screen.sh piscreen
+<pre>sudo bash {{ plugin_layer1_install_script }}
 sudo reboot</pre>
-    </li>
-    <li>
-        Install the kiosk. It adds a minimal X server and Chromium (no desktop) and a service that
-        opens Layer1 on the screen at boot:
-        <pre>sudo bash ~/layer1/pi-setup/install-kiosk.sh</pre>
-    </li>
-    <li>
-        Pair the screen. It shows <strong>Pair this screen with OctoPrint</strong>. Click
-        <strong>Allow</strong> on the access request from Layer1 that appears here in OctoPrint.
-    </li>
-</ol>
+<p>
+    When the screen shows <strong>Pair this screen with OctoPrint</strong>, click <strong>Allow</strong>
+    on the request from Layer1 that appears here. For other screens, an HDMI display, rotation or
+    touch calibration, see the <a href="https://layer1.nodebench.com/docs/screens" target="_blank" rel="noopener">screen guide</a>.
+    Layer1 never changes your system by itself; only this script does, when you run it.
+</p>
 
 {% if not layer1_in_settings %}
 <p>

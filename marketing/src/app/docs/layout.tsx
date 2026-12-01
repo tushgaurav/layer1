@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { Footer } from "@/components/Footer";
+import { GitHubMark } from "@/components/icons";
+import { DocsNav, DocsPager } from "@/components/docs/DocsNav";
+import { REPO } from "@/lib/links";
+
+export const metadata: Metadata = {
+  title: { template: "%s · Layer1 Docs", default: "Layer1 Docs" },
+  description:
+    "How to install Layer1, put it on your Raspberry Pi's screen, set it up and fix it when something's off.",
+};
+
+export default function DocsLayout({ children }: LayoutProps<"/docs">) {
+  return (
+    <>
+      <header className="docs-bar">
+        <Link className="docs-bar__home" href="/" aria-label="Layer1 home">
+          <Image src="/layer1-logo.svg" alt="" width={62} height={33} />
+          <span>Docs</span>
+        </Link>
+        <a className="docs-bar__repo" href={REPO}>
+          <GitHubMark size={18} />
+          <span>GitHub</span>
+        </a>
+      </header>
+      <div className="docs">
+        <DocsNav />
+        <main className="docs-main">
+          <article className="docs-article">{children}</article>
+          <DocsPager />
+        </main>
+      </div>
+      <Footer />
+    </>
+  );
+}

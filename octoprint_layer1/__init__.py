@@ -209,6 +209,12 @@ class Layer1Plugin(  # nosemgrep: SEC-API-0003
             {"type": "wizard", "template": "layer1_setup.jinja2", "custom_bindings": True},
         ]
 
+    def get_template_vars(self):
+        # The one command the setup page shows: the installer that ships with this
+        # version of the plugin, wherever pip put it. Templates see it as
+        # plugin_layer1_install_script.
+        return {"install_script": os.path.join(self._basefolder, "pi_setup", "install.sh")}
+
     def is_template_autoescaped(self):
         # OctoPrint 2.1 makes this the only option; until then it logs a warning without it
         return True

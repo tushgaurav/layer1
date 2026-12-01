@@ -34,6 +34,8 @@ layer1 = "octoprint_layer1"
 [tool.setuptools.packages.find]
 include = ["octoprint_layer1*"]
 
-# static/, templates/ and their sub-folders are found as namespace packages; ship their files.
+# static/, templates/, pi_setup/ and their sub-folders are found as namespace packages; ship
+# their files. pi_setup/ holds the Pi's screen and kiosk scripts (layer1-kiosk has no extension).
 [tool.setuptools.package-data]
-"*" = ["*.html", "*.json", "*.css", "*.js", "*.woff2", "*.txt", "*.jinja2"]
+"*" = ["*.html", "*.json", "*.css", "*.js", "*.woff2", "*.txt", "*.jinja2",
+       "*.sh", "*.conf", "*.service", "layer1-kiosk"]

@@ -29,7 +29,7 @@ for d in /sys/class/graphics/fb*; do
   case "$name" in *vc4*|*BCM2708*|*bcm2708*|*simple*|*efi*) ;; *) kind="SPI screen"; [[ -z "$SPI_FB" ]] && SPI_FB="/dev/$(basename "$d")" ;; esac
   echo "/dev/$(basename "$d"): $name  ${size} @ ${bpp}bpp  <- $kind"
 done
-[[ -z "$SPI_FB" ]] && echo "No SPI framebuffer found. The screen driver isn't loaded - see docs/screen-setup.md."
+[[ -z "$SPI_FB" ]] && echo "No SPI framebuffer found. The screen driver isn't loaded - see https://layer1.nodebench.com/docs/screens"
 
 echo
 echo "== Touch controller"

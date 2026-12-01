@@ -30,21 +30,24 @@ function Invoke-Remote([string]$command, [switch]$Tty) {
 }
 
 Write-Host "==> Copying to ${target}:~/$remote" -ForegroundColor Cyan
-Invoke-Remote "rm -rf ~/$remote && mkdir -p ~/$remote"
-# The plugin source (pyproject.toml needs README.md and LICENSE to build), the Pi scripts, the docs.
-$items = "octoprint_layer1", "pyproject.toml", "README.md", "LICENSE", "pi-setup", "docs" |
+Invoke-Remote "rm -rf ~/$remote && mkdir -p ~/$remote/tools"
+# The plugin source (pyproject.toml needs README.md and LICENSE to build; the Pi scripts are
+# in octoprint_layer1/pi_setup) and the dev installer.
+$items = "octoprint_layer1", "pyproject.toml", "README.md", "LICENSE" |
   ForEach-Object { Join-Path $root $_ }
 scp -r -q @items "${target}:~/$remote/"
 if ($LASTEXITCODE -ne 0) { throw "scp failed" }
+scp -q (Join-Path $root "tools/install-plugin.sh") "${target}:~/$remote/tools/"
+if ($LASTEXITCODE -ne 0) { throw "scp failed" }
 # Windows editors may have saved CRLF line endings; bash needs LF.
-Invoke-Remote "find ~/$remote/pi-setup -type f -exec sed -i 's/\r$//' {} +"
+Invoke-Remote "find ~/$remote/octoprint_layer1/pi_setup ~/$remote/tools -type f -exec sed -i 's/\r$//' {} +"
 
 Write-Host "==> Installing the OctoPrint plugin" -ForegroundColor Cyan
-Invoke-Remote "bash ~/$remote/pi-setup/install-plugin.sh" -Tty
+Invoke-Remote "bash ~/$remote/tools/install-plugin.sh" -Tty
 
 if ($Kiosk) {
   Write-Host "==> Installing the kiosk (asks for your sudo password)" -ForegroundColor Cyan
-  Invoke-Remote "sudo bash ~/$remote/pi-setup/install-kiosk.sh" -Tty
+  Invoke-Remote "sudo bash ~/$remote/octoprint_layer1/pi_setup/install-kiosk.sh" -Tty
 }
 
 Write-Host ""

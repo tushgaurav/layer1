@@ -287,7 +287,7 @@ def model():
     return text.strip("\x00 \n") if text else None
 
 
-# Installed by pi-setup/install-kiosk.sh; it shows Layer1 on the Pi's own screen
+# Installed by pi_setup/install-kiosk.sh; it shows Layer1 on the Pi's own screen
 KIOSK_UNIT = "/etc/systemd/system/layer1-kiosk.service"
 
 

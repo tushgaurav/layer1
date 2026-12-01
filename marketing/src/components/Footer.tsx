@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { REPO, SETUP_GUIDE } from "@/lib/links";
 
 export function Footer() {
@@ -17,13 +18,13 @@ export function Footer() {
             <a href={REPO}>GitHub</a>
           </li>
           <li>
-            <a href={SETUP_GUIDE}>Setup guide</a>
+            <Link href={SETUP_GUIDE}>Docs</Link>
           </li>
           <li>
-            <a href="#features">Features</a>
+            <Link href="/#features">Features</Link>
           </li>
           <li>
-            <a href="#screens">Screens</a>
+            <Link href="/#screens">Screens</Link>
           </li>
         </ul>
       </div>

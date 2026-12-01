@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import move from "@/assets/screens/move.png";
 import { ArrowUpRight, GitHubMark } from "./icons";
 import { REPO, SETUP_GUIDE } from "@/lib/links";
@@ -16,12 +17,12 @@ export function Closing() {
             Layer1 to your OctoPrint setup and give your printer the interface it deserves.
           </p>
           <div className="actions">
-            <a className="cta cta--signal" href={SETUP_GUIDE}>
+            <Link className="cta cta--signal" href={SETUP_GUIDE}>
               <span>Get Started</span>
               <span className="cta__icon">
                 <ArrowUpRight size={20} />
               </span>
-            </a>
+            </Link>
             <a className="text-link" href={REPO}>
               <GitHubMark size={18} />
               <span>Explore on GitHub</span>

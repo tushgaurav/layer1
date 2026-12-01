@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import printer from "@/assets/printer.png";
 import home from "@/assets/screens/home.png";
 import { ArrowUpRight, GitHubMark, OctoPrintMark } from "./icons";
@@ -91,12 +92,12 @@ export function Hero() {
               <span>Its interface doesn’t have to be.</span>
             </p>
             <div className="actions">
-              <a className="cta" href={SETUP_GUIDE}>
+              <Link className="cta" href={SETUP_GUIDE}>
                 <span>Get Started</span>
                 <span className="cta__icon">
                   <ArrowUpRight size={20} />
                 </span>
-              </a>
+              </Link>
               <a className="text-link" href={REPO}>
                 <GitHubMark size={18} />
                 <span>Explore on GitHub</span>

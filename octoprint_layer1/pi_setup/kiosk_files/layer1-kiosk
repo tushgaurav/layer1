@@ -15,6 +15,7 @@ Usage: layer1-kiosk <command>
   set-touch "<9 numbers>"    save a touch matrix (the calibration screen prints one)
   rotate-touch <fix>         quick touch fixes: 0 | 90 | 180 | 270 | swap | invert-x | invert-y
   reset-touch                remove any touch matrix
+  uninstall                  remove the kiosk (keeps /etc/layer1-kiosk.conf)
 EOF
 }
 

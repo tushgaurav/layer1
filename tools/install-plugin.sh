@@ -2,7 +2,10 @@
 # Install (or update) the Layer1 plugin into OctoPrint's virtualenv,
 # then restart OctoPrint. Run as your normal user (pi), NOT with sudo:
 #
-#   bash ~/layer1/pi-setup/install-plugin.sh
+#   bash ~/layer1/tools/install-plugin.sh
+#
+# For development (tools/deploy.ps1 copies the repo to ~/layer1). Users install
+# Layer1 from OctoPrint's Plugin Manager instead.
 #
 # Override the pip it uses with:  PIP=/path/to/venv/bin/pip bash install-plugin.sh
 set -euo pipefail
@@ -46,4 +49,4 @@ fi
 
 echo
 echo "Done. Layer1 is at:       http://$(hostname).local/plugin/layer1/"
-echo "Its settings file appears after the first visit:  ~/.octoprint/data/layer1/config.json"
+echo "Put it on the Pi's screen:  OctoPrint -> Settings -> Layer1 shows the command."
