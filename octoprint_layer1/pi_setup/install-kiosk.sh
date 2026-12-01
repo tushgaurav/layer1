@@ -3,9 +3,9 @@
 # a minimal X11 (no desktop environment) running only Chromium, started at
 # boot by systemd. Safe to re-run; it updates an existing install.
 #
-#   sudo bash ~/layer1/pi-setup/install-kiosk.sh
+#   sudo bash install-kiosk.sh
 #
-# Get the screen driver working first (see setup-screen.sh / docs/screen-setup.md).
+# install.sh runs this after the screen driver; run it alone if the screen already works.
 set -euo pipefail
 
 if [[ $EUID -ne 0 ]]; then
@@ -18,7 +18,7 @@ if [[ "$KUSER" == root ]] || ! id "$KUSER" >/dev/null 2>&1; then
   exit 1
 fi
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FILES="$HERE/kiosk-files"
+FILES="$HERE/kiosk_files"
 LIB=/usr/local/lib/layer1-kiosk
 
 echo "==> Installing Xorg + Chromium (no desktop) - this takes a few minutes"
@@ -45,6 +45,8 @@ install -d "$LIB"
 install -m 755 "$FILES/session.sh" "$LIB/session.sh"
 install -m 755 "$FILES/prepare.sh" "$LIB/prepare.sh"
 install -m 755 "$FILES/layer1-kiosk" /usr/local/bin/layer1-kiosk
+# kept outside the plugin, so the kiosk can still be removed after the plugin is
+install -m 755 "$HERE/uninstall-kiosk.sh" "$LIB/uninstall.sh"
 install -d -o "$KUSER" -g "$KUSER" /var/lib/layer1-kiosk
 if [[ ! -f /etc/layer1-kiosk.conf ]]; then
   install -m 640 -o root -g "$KUSER" "$FILES/layer1-kiosk.conf" /etc/layer1-kiosk.conf
@@ -59,7 +61,9 @@ systemctl enable layer1-kiosk.service
 systemctl restart layer1-kiosk.service
 
 echo
-echo "Done. Layer1 should appear on the small screen within a minute."
+echo "Kiosk installed. Layer1 appears on the small screen within a minute of the"
+echo "screen driver being loaded (after a reboot, if you just set the driver up)."
 echo "  First start: it asks to be paired - click Allow in OctoPrint's web page."
 echo "  Touch off?   sudo layer1-kiosk calibrate"
 echo "  Logs:        layer1-kiosk logs"
+echo "  Remove:      sudo layer1-kiosk uninstall"

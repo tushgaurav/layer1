@@ -3,6 +3,7 @@
 # keeps /etc/layer1-kiosk.conf. The OctoPrint plugin is separate: remove it in
 # OctoPrint -> Settings -> Plugin Manager.
 #
+#   sudo layer1-kiosk uninstall    (install-kiosk.sh keeps a copy of this script)
 #   sudo bash uninstall-kiosk.sh
 set -euo pipefail
 

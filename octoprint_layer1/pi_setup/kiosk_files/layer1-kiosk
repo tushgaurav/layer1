@@ -79,6 +79,10 @@ case "$cmd" in
     set_conf TOUCH_MATRIX ""
     systemctl restart "$SVC"
     ;;
+  uninstall)
+    as_root "$@"
+    exec bash /usr/local/lib/layer1-kiosk/uninstall.sh
+    ;;
   help|-h|--help)
     usage
     ;;

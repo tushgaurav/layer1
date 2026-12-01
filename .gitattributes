@@ -1,0 +1,4 @@
+# Shell scripts and kiosk files run on the Pi; keep them LF even in Windows checkouts,
+# so a wheel or zip built on Windows still runs there.
+octoprint_layer1/pi_setup/** text eol=lf
+*.sh text eol=lf
