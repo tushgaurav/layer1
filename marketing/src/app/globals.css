@@ -1343,6 +1343,8 @@ button {
   top: 0;
   z-index: 20;
   height: var(--docs-bar-h);
+  /* in dark mode the page is nearly the bar's colour; the hairline keeps them apart */
+  border-bottom: 1px solid var(--hair-dark);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1417,6 +1419,7 @@ button {
   padding: clamp(32px, 5vw, 64px) var(--gutter) clamp(56px, 7vw, 96px);
   background: var(--paper);
   color: var(--ink);
+  border-bottom: 1px solid var(--hair-light); /* the same against the footer */
 }
 
 .docs-nav ul {
