@@ -1289,6 +1289,55 @@ button {
   --docs-bar-h: 70px;
 }
 
+/* The docs follow the system theme until the header toggle picks one (data-theme on <html>,
+   see ThemeToggle). Only the reading area changes: the bar and footer are graphite either way. */
+.docs {
+  --docs-wash: rgba(23, 25, 28, 0.05);
+  --docs-wash-2: rgba(23, 25, 28, 0.07);
+  --docs-underline: rgba(23, 25, 28, 0.35);
+  --docs-code-bg: var(--graphite);
+  --docs-warn: #b7791f;
+  --docs-warn-bg: #f6ead6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .docs {
+    --paper: #111315;
+    --ink: #ecece8;
+    --ink-2: #a4a8ae;
+    --ink-soft: #c4c7cb;
+    --mist: #22303a;
+    --clay: #2b2f34;
+    --hair-light: rgba(255, 255, 255, 0.1);
+    --docs-wash: rgba(255, 255, 255, 0.05);
+    --docs-wash-2: rgba(255, 255, 255, 0.08);
+    --docs-underline: rgba(236, 236, 232, 0.4);
+    --docs-code-bg: var(--graphite-2);
+    --docs-warn: #d69e2e;
+    --docs-warn-bg: #2e2617;
+    --focus: var(--signal);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] .docs {
+  --paper: #111315;
+  --ink: #ecece8;
+  --ink-2: #a4a8ae;
+  --ink-soft: #c4c7cb;
+  --mist: #22303a;
+  --clay: #2b2f34;
+  --hair-light: rgba(255, 255, 255, 0.1);
+  --docs-wash: rgba(255, 255, 255, 0.05);
+  --docs-wash-2: rgba(255, 255, 255, 0.08);
+  --docs-underline: rgba(236, 236, 232, 0.4);
+  --docs-code-bg: var(--graphite-2);
+  --docs-warn: #d69e2e;
+  --docs-warn-bg: #2e2617;
+  --focus: var(--signal);
+  color-scheme: dark;
+}
+
 .docs-bar {
   position: sticky;
   top: 0;
@@ -1337,12 +1386,37 @@ button {
   color: var(--on-dark);
 }
 
+.docs-bar__end {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--hair-dark);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-dark-2);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--on-dark);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
 .docs {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: clamp(32px, 5vw, 80px);
   padding: clamp(32px, 5vw, 64px) var(--gutter) clamp(56px, 7vw, 96px);
   background: var(--paper);
+  color: var(--ink);
 }
 
 .docs-nav ul {
@@ -1363,7 +1437,7 @@ button {
 
 .docs-nav a:hover {
   color: var(--ink);
-  background: rgba(23, 25, 28, 0.05);
+  background: var(--docs-wash);
 }
 
 .docs-nav a[aria-current="page"] {
@@ -1430,7 +1504,7 @@ button {
 
 .docs-article a {
   color: var(--ink);
-  text-decoration-color: rgba(23, 25, 28, 0.35);
+  text-decoration-color: var(--docs-underline);
   text-underline-offset: 3px;
 }
 
@@ -1441,7 +1515,7 @@ button {
 .docs-article :not(pre) > code {
   padding: 1px 6px;
   border-radius: 5px;
-  background: rgba(23, 25, 28, 0.07);
+  background: var(--docs-wash-2);
   font-family: var(--mono);
   font-size: 0.88em;
   overflow-wrap: anywhere;
@@ -1458,7 +1532,7 @@ button {
 .docs-code {
   margin: 14px 0 0;
   border-radius: 12px;
-  background: var(--graphite);
+  background: var(--docs-code-bg);
   color: var(--on-dark);
   overflow: hidden;
 }
@@ -1493,8 +1567,8 @@ button {
 }
 
 .docs-note--warn {
-  border-left-color: #b7791f;
-  background: #f6ead6;
+  border-left-color: var(--docs-warn);
+  background: var(--docs-warn-bg);
 }
 
 .docs-table {
@@ -1527,7 +1601,7 @@ button {
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
-  background: rgba(23, 25, 28, 0.03);
+  background: var(--docs-wash);
 }
 
 .docs-table td:first-child {

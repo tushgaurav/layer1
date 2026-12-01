@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist } from "next/font/google";
 import "./globals.css";
+import { THEME_SCRIPT } from "@/components/docs/theme";
 
 // Archivo carries the display type, pushed to its widest setting (wdth 125) so the
 // hero reads like the label on a machine. Geist is the face the Layer1 screen itself
@@ -30,7 +31,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} ${geist.variable}`}>
+    // suppressHydrationWarning: THEME_SCRIPT may set data-theme on <html> before React loads
+    <html lang="en" className={`${archivo.variable} ${geist.variable}`} suppressHydrationWarning>
+      <head>
+        {/* The docs' light/dark choice, applied before paint so the page doesn't flash */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

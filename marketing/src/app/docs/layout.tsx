@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { GitHubMark } from "@/components/icons";
 import { DocsNav, DocsPager } from "@/components/docs/DocsNav";
+import { ThemeToggle } from "@/components/docs/ThemeToggle";
 import { REPO } from "@/lib/links";
 
 export const metadata: Metadata = {
@@ -20,10 +21,13 @@ export default function DocsLayout({ children }: LayoutProps<"/docs">) {
           <Image src="/layer1-logo.svg" alt="" width={62} height={33} />
           <span>Docs</span>
         </Link>
-        <a className="docs-bar__repo" href={REPO}>
-          <GitHubMark size={18} />
-          <span>GitHub</span>
-        </a>
+        <div className="docs-bar__end">
+          <a className="docs-bar__repo" href={REPO}>
+            <GitHubMark size={18} />
+            <span>GitHub</span>
+          </a>
+          <ThemeToggle />
+        </div>
       </header>
       <div className="docs">
         <DocsNav />
