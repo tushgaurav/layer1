@@ -586,10 +586,13 @@ body.portrait #stage { visibility: hidden; }
 .q-dial { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding-top: 4px; }
 .qface { position: relative; width: 84px; height: 84px; }
 .qarc circle { stroke-width: 7; }
-.qread { position: absolute; inset: 0 0 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.qread { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+/* the ° hangs off the right edge so the digits alone sit on the ring's centre */
+.qread .qnum { position: relative; }
 .qread .qnum b { font-size: 24px; }
-.qread .qnum i { font-size: 15px; }
-.qread small { height: 12px; font-family: var(--mono); font-feature-settings: "ss09"; font-size: 10.5px; letter-spacing: -0.03em; color: var(--text-3); }
+.qread .qnum i { position: absolute; left: 100%; top: 1px; font-size: 15px; line-height: 1; }
+.qread small:empty { display: none; }
+.qread small { height: 12px;font-family: var(--mono); font-feature-settings: "ss09"; font-size: 10.5px; letter-spacing: -0.03em; color: var(--text-3); }
 .q-dial[data-tone="heat"] .qread b { color: var(--heat); }
 .qface-label { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 9.5px; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
 .qstate { font-size: 12.5px; font-weight: 600; color: var(--text-3); white-space: nowrap; }
