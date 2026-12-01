@@ -38,10 +38,15 @@ export function Hero() {
         <a className="nav__logo" href="#top" aria-label="Layer1 home">
           <Image src="/layer1-logo.svg" alt="" width={74} height={39} preload />
         </a>
-        <a className="pill pill--paper" href={REPO}>
-          <GitHubMark size={20} />
-          <span>View on GitHub</span>
-        </a>
+        <div className="nav__end">
+          <Link className="nav__link" href={SETUP_GUIDE}>
+            Docs
+          </Link>
+          <a className="pill pill--paper" href={REPO}>
+            <GitHubMark size={20} />
+            <span>View on GitHub</span>
+          </a>
+        </div>
       </nav>
 
       <div className="hero__stage" id="top">
