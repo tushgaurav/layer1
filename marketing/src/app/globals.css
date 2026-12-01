@@ -33,7 +33,7 @@
 
   --display: var(--font-archivo), "Archivo", sans-serif;
   --sans: var(--font-geist), "Geist", system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --gutter: clamp(16px, 4vw, 64px);
   --hero-h: clamp(620px, calc(100svh - 96px), 940px);
@@ -1546,11 +1546,22 @@ button {
 }
 
 .docs-code pre {
-  padding: 14px 16px;
+  padding: 16px 18px;
   overflow-x: auto;
   font-family: var(--mono);
   font-size: 13.5px;
-  line-height: 1.6;
+  line-height: 1.65;
+  /* a thin thumb on the dark block instead of the browser's light gutter */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.docs-code pre:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.38) transparent;
+}
+
+.docs-code code {
+  font-family: inherit;
 }
 
 .docs-code ::selection {
@@ -1558,22 +1569,35 @@ button {
   color: var(--signal-ink);
 }
 
+/* a quiet card: a tint and a hairline, no accent bar */
 .docs-note {
-  margin-top: 20px;
-  padding: 4px 18px 16px;
-  border-radius: 12px;
-  border-left: 3px solid var(--sky-1);
-  background: var(--mist);
+  margin-top: 24px;
+  padding: 6px 20px 20px;
+  border: 1px solid var(--hair-light);
+  border-radius: 14px;
+  background: var(--docs-wash);
 }
 
 .docs-note--warn {
-  border-left-color: var(--docs-warn);
+  border-color: color-mix(in srgb, var(--docs-warn) 35%, transparent);
   background: var(--docs-warn-bg);
+}
+
+.docs-note .docs-code {
+  margin-top: 14px;
+}
+
+/* on the tinted card, inline code takes the page colour so it still stands out */
+.docs-article .docs-note :not(pre) > code {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair-light);
 }
 
 .docs-table {
   margin-top: 14px;
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-light) transparent;
   border: 1px solid var(--hair-light);
   border-radius: 12px;
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist } from "next/font/google";
+import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { THEME_SCRIPT } from "@/components/docs/theme";
 
@@ -19,6 +19,13 @@ const geist = Geist({
   display: "swap",
 });
 
+// Geist Mono, as on the Layer1 screen's live readings: commands and config in the docs.
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Layer1: a modern touchscreen interface for OctoPrint",
   description:
@@ -32,7 +39,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: THEME_SCRIPT may set data-theme on <html> before React loads
-    <html lang="en" className={`${archivo.variable} ${geist.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${archivo.variable} ${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         {/* The docs' light/dark choice, applied before paint so the page doesn't flash */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
