@@ -111,6 +111,16 @@
             <span class="help-block">Unload pulls back the feed length plus this.</span>
         </div>
     </div>
+    <div class="control-group">
+        <label class="control-label">Lift for a change</label>
+        <div class="controls">
+            <div class="input-append"><input type="number" min="0" class="input-mini" data-bind="layer1Number: filament.parkLift"><span class="add-on">mm</span></div>
+            <span class="help-block">
+                Change Filament mid-print uses your printer's own M600 when its firmware has it. When it doesn't, the
+                screen does the change itself: it lifts the nozzle this far and parks it at the front of the bed.
+            </span>
+        </div>
+    </div>
 
     <h4>Level Bed</h4>
     <div class="control-group">

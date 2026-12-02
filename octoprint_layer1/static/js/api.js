@@ -182,7 +182,9 @@ export class OctoClient extends Emitter {
     const kind = data[0];
     if (kind === 'o') {
       // subscribe before auth so we never receive unfiltered data
-      this._send({ subscribe: { state: { logs: true, messages: false }, events: true, plugins: ['layer1'] } });
+      // action_command_prompt: OctoPrint's bundled plugin that relays the printer's own
+      // questions (M600's "Nozzle Parked · Continue" and friends), see sheets/change.js
+      this._send({ subscribe: { state: { logs: true, messages: false }, events: true, plugins: ['layer1', 'action_command_prompt'] } });
       this._send({ throttle: this.throttle });
       this._send({ auth: `${this.user}:${this.session}` });
     } else if (kind === 'a' || kind === 'm') {
@@ -216,6 +218,8 @@ export class OctoClient extends Emitter {
         this.emit('event', payload.type, payload.payload || {});
       } else if (type === 'plugin' && payload && payload.plugin === 'layer1') {
         this.emit('plugin', payload.data || {});
+      } else if (type === 'plugin' && payload && payload.plugin === 'action_command_prompt') {
+        this.emit('prompt', payload.data || {});
       } else if (type === 'connected') {
         this.emit('connected', payload || {});
       } else if (type === 'reauthRequired') {
@@ -306,6 +310,10 @@ export class OctoClient extends Emitter {
   maintenanceDone(name) { return this.post('plugin/layer1/maintenance', { done: name }); }
   afterPrint() { return this.get('plugin/layer1/after-print'); }
   setAfterPrint(patch) { return this.post('plugin/layer1/after-print', patch); }
+  /** The printer's open question, if any: { text, choices } or {} (OctoPrint's action_command_prompt plugin). */
+  prompt() { return this.get('api/plugin/action_command_prompt'); }
+  /** Answer it with choice number i; OctoPrint sends M876 S<i>, past the queue. */
+  promptSelect(i) { return this.post('api/plugin/action_command_prompt', { command: 'select', choice: i }); }
 }
 
 // ~~ pairing via OctoPrint's Application Keys workflow

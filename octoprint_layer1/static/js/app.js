@@ -9,6 +9,8 @@
 //                                                           lock = the Lock Screen settings, locked = lock the screen)
 //   ?sheet=finished|asleep|shutdown                         demo only: the print-finished card, a sleeping screen,
 //                                                           the After Print shutdown countdown
+//   ?sheet=change                                           demo only: start Change Filament (with ?demo=printing);
+//                                                           add &nom600 for firmware without M600 (the screen-led change)
 //   ?theme=light|dark  or  #theme=…                         default theme (a choice saved on the screen wins)
 //   #key=…&tm=…&host=…&kiosk=1                              passed in by the kiosk launcher
 //   #desktop=1                                              a desktop is underneath: System offers "Exit to Desktop"
@@ -50,6 +52,7 @@ import { openLockSettings } from './sheets/lock.js';
 import { initLock, lockScreen } from './lock.js';
 import { initSleep, sleep, wake } from './sleep.js';
 import { showFinished, closeFinished } from './sheets/finished.js';
+import { watchFilamentChange, startChange } from './sheets/change.js';
 import { TempHistory } from './temps.js';
 import { numberPad } from './ui.js';
 
@@ -266,6 +269,7 @@ async function boot() {
     afterPrintError: null,
     maintenance: null, // the plugin's maintenance tasks, { tasks, due } (see sheets/maintenance.js)
     maintenanceError: null,
+    change: null,      // a filament change under way, { mode, step, state } (see sheets/change.js)
   });
 
   let filesAt = 0;
@@ -385,8 +389,11 @@ async function boot() {
   // ~~ client
 
   function startClient(key) {
-    const client = demo ? new MockClient(cfg, demo) : new OctoClient({ base: ctx.base, apiKey: key, throttle: cfg.ui.socketThrottle });
+    const client = demo
+      ? new MockClient(cfg, demo, { m600: !query.has('nom600') })
+      : new OctoClient({ base: ctx.base, apiKey: key, throttle: cfg.ui.socketThrottle });
     ctx.client = client;
+    watchFilamentChange(ctx, client);
     client.on('link', (link) => {
       store.set({ link });
       if (link === 'online' && !filesAt) ctx.refreshFiles();
@@ -494,6 +501,13 @@ function demoExtras(ctx, sheet) {
       if (!s.job || !s.files) return;
       unsub();
       showFinished(ctx);
+    });
+  }
+  if (sheet === 'change') {
+    const unsub = ctx.store.subscribe((s) => {
+      if (phaseOf(s) !== 'printing' && phaseOf(s) !== 'paused') return;
+      unsub();
+      setTimeout(() => startChange(ctx), 300);
     });
   }
   if (sheet === 'keypad') numberPad({ title: 'Nozzle target', value: 205, max: ctx.cfg.limits.nozzleMax });

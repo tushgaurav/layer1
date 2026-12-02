@@ -1,12 +1,15 @@
 // Tune: speed modes (M220), flow (M221) and part-cooling fan (M106/M107).
 // OctoPrint doesn't report these back, so values are tracked from what we send
 // plus what the G-code stream sends (parsed from the terminal log in app.js).
-// The header opens After Print: what happens when this print finishes.
+// The header opens After Print (what happens when this print finishes) and, while
+// printing, Change Filament.
 
 import { icon } from '../icons.js';
-import { refs, setText, toggle, esc, clamp } from '../util.js';
+import { refs, setText, toggle, show, esc, clamp } from '../util.js';
 import { openSheet, attempt, toast } from '../ui.js';
 import { openAfterPrint } from './afterprint.js';
+import { startChange } from './change.js';
+import { ACTIVE, phaseOf } from '../model.js';
 
 const FAN_STEPS = [0, 25, 50, 75, 100];
 
@@ -15,7 +18,11 @@ export function openTune(ctx) {
   openSheet({
     title: 'Tune',
     render(body, sheet) {
-      sheet.head.insertAdjacentHTML('beforeend', `<button class="chipbtn" data-a="after">${icon('finish')}After Print</button>`);
+      sheet.head.insertAdjacentHTML('beforeend', `
+        <button class="chipbtn hidden" data-a="change">${icon('spool')}Change Filament</button>
+        <button class="chipbtn" data-a="after">${icon('finish')}After Print</button>`);
+      const changeBtn = sheet.head.querySelector('[data-a="change"]');
+      changeBtn.addEventListener('click', () => startChange(ctx));
       sheet.head.querySelector('[data-a="after"]').addEventListener('click', () => openAfterPrint(ctx));
       body.innerHTML = `
         <div class="section"><div class="label">Print speed <em data-r="feedNote"></em></div>
@@ -54,6 +61,8 @@ export function openTune(ctx) {
       });
 
       const render = (s) => {
+        const ph = phaseOf(s);
+        show(changeBtn, ACTIVE.has(ph) && ph !== 'cancelling');
         feedBtns.forEach((b) => toggle(b, 'active', +b.dataset.feed === s.feed));
         const known = cfg.speedModes.some((m) => m.factor === s.feed);
         setText(r.feedNote, known ? '' : `now ${s.feed}%`);
