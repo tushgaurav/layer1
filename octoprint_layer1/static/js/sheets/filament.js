@@ -1,11 +1,13 @@
 // Filament load / unload for a Bowden setup (set filament.bowdenLength for your printer).
 // Moves are split into short chunks because Marlin refuses single
 // extrusions longer than EXTRUDE_MAXLENGTH (often 200 mm).
+// While a print is running, Change Filament (sheets/change.js) takes over.
 
 import { icon } from '../icons.js';
-import { refs, setText, setData, esc, toggle, fmtTemp } from '../util.js';
-import { IDLE, phaseOf } from '../model.js';
+import { refs, setText, setData, esc, toggle, fmtTemp, show } from '../util.js';
+import { IDLE, ACTIVE, phaseOf } from '../model.js';
 import { openSheet, attempt, toast } from '../ui.js';
+import { startChange } from './change.js';
 
 function chunks(total, size) {
   const out = [];
@@ -18,37 +20,39 @@ function chunks(total, size) {
   return out;
 }
 
-export function loadSequence(temp, f) {
+// Each one is a list of [mm of filament (negative pulls it back), feed in mm/min].
+
+export function loadMoves(f) {
   const fast = Math.max(0, f.bowdenLength - f.fastFeedStopShort);
+  return [
+    ...chunks(fast, f.chunk).map((l) => [l, f.fastFeed]),
+    ...chunks(f.purgeLength, f.chunk).map((l) => [l, f.purgeFeed]),
+  ];
+}
+
+export function unloadMoves(f) {
+  return [
+    [10, f.purgeFeed], // soften and shape the tip first
+    ...chunks(f.bowdenLength + f.unloadExtra, f.chunk).map((l) => [-l, f.fastFeed]),
+  ];
+}
+
+export const purgeMoves = (f) => [[20, f.purgeFeed]];
+
+/** How long the moves take once the nozzle is hot. */
+export const moveSeconds = (moves) => moves.reduce((s, [mm, feed]) => s + Math.abs(mm) / (feed / 60), 0);
+
+/** Heat, then run the moves in relative E (M83), then back to absolute E (M82). */
+function sequence(temp, moves) {
   return {
-    commands: [
-      'M83',
-      `M109 S${temp}`,
-      ...chunks(fast, f.chunk).map((l) => `G1 E${l} F${f.fastFeed}`),
-      ...chunks(f.purgeLength, f.chunk).map((l) => `G1 E${l} F${f.purgeFeed}`),
-      'M82',
-    ],
-    seconds: fast / (f.fastFeed / 60) + f.purgeLength / (f.purgeFeed / 60),
+    commands: ['M83', `M109 S${temp}`, ...moves.map(([mm, feed]) => `G1 E${mm} F${feed}`), 'M82'],
+    seconds: moveSeconds(moves),
   };
 }
 
-export function unloadSequence(temp, f) {
-  const out = f.bowdenLength + f.unloadExtra;
-  return {
-    commands: [
-      'M83',
-      `M109 S${temp}`,
-      `G1 E10 F${f.purgeFeed}`, // soften and shape the tip first
-      ...chunks(out, f.chunk).map((l) => `G1 E-${l} F${f.fastFeed}`),
-      'M82',
-    ],
-    seconds: 10 / (f.purgeFeed / 60) + out / (f.fastFeed / 60),
-  };
-}
-
-export function purgeSequence(temp, f) {
-  return { commands: ['M83', `M109 S${temp}`, `G1 E20 F${f.purgeFeed}`, 'M82'], seconds: 20 / (f.purgeFeed / 60) };
-}
+export const loadSequence = (temp, f) => sequence(temp, loadMoves(f));
+export const unloadSequence = (temp, f) => sequence(temp, unloadMoves(f));
+export const purgeSequence = (temp, f) => sequence(temp, purgeMoves(f));
 
 const VERB = { load: 'Loading', unload: 'Unloading', purge: 'Purging' };
 const DONE = {
@@ -69,16 +73,20 @@ export function openFilament(ctx) {
   openSheet({
     title: 'Filament',
     render(body) {
+      // While a print runs, Load / Unload / Purge make way for Change Filament
       body.innerHTML = `
-        <div class="section"><div class="label">Material <em>sets the nozzle temperature</em></div>
-          <div class="grid-auto">${presets.map((p, i) => `<button class="seg" data-mat="${i}">${esc(p.name)}<small>${p.nozzle}°</small></button>`).join('')}</div>
-        </div>
-        <div class="row-actions" style="margin-bottom:10px">
-          <button class="btn primary" data-op="load" style="height:54px">${icon('extrude')}Load</button>
-          <button class="btn" data-op="unload" style="height:54px">${icon('retract')}Unload</button>
-          <button class="btn ghost" data-op="purge" style="height:54px">Purge 20 mm</button>
+        <div data-r="idleOnly">
+          <div class="section"><div class="label">Material <em>sets the nozzle temperature</em></div>
+            <div class="grid-auto">${presets.map((p, i) => `<button class="seg" data-mat="${i}">${esc(p.name)}<small>${p.nozzle}°</small></button>`).join('')}</div>
+          </div>
+          <div class="row-actions" style="margin-bottom:10px">
+            <button class="btn primary" data-op="load" style="height:54px">${icon('extrude')}Load</button>
+            <button class="btn" data-op="unload" style="height:54px">${icon('retract')}Unload</button>
+            <button class="btn ghost" data-op="purge" style="height:54px">Purge 20 mm</button>
+          </div>
         </div>
         <div class="statusline" data-r="status"><i></i><span data-r="text"></span></div>
+        <button class="btn primary hidden" data-r="change" style="height:54px;width:100%;margin-top:10px">${icon('spool')}Change Filament</button>
         <div class="note" style="margin-top:8px">Bowden tube length is set to ${f.bowdenLength} mm. If loading stops short or pushes too far, measure yours and change <b>filament.bowdenLength</b> in the config.</div>`;
       const r = refs(body);
       const matBtns = [...body.querySelectorAll('[data-mat]')];
@@ -87,6 +95,7 @@ export function openFilament(ctx) {
       body.addEventListener('click', (e) => {
         const b = e.target.closest('button');
         if (!b || b.disabled) return;
+        if (b === r.change) { startChange(ctx); return; }
         if (b.dataset.mat) { mat = +b.dataset.mat; render(store.get()); return; }
         if (b.dataset.op) {
           const kind = b.dataset.op;
@@ -103,13 +112,20 @@ export function openFilament(ctx) {
 
       function render(s) {
         matBtns.forEach((b) => toggle(b, 'active', +b.dataset.mat === mat));
-        const idle = IDLE.has(phaseOf(s));
+        const ph = phaseOf(s);
+        const idle = IDLE.has(ph);
+        const printing = ACTIVE.has(ph) && ph !== 'cancelling';
         opBtns.forEach((b) => { b.disabled = !idle; });
+        show(r.change, printing);
+        show(r.idleOnly, !printing);
         const t = s.temps.tool0 || {};
         let text = `Pick a material, then Load or Unload. The nozzle heats to ${presets[mat].nozzle}° first.`;
         let tone = null;
-        if (!idle) {
-          text = 'Not available while printing or disconnected.';
+        if (printing) {
+          text = 'A print is running. Change Filament parks the nozzle, swaps the filament, and the print carries on where it stopped.';
+          tone = 'accent';
+        } else if (!idle) {
+          text = 'Not available while the printer is busy or disconnected.';
           tone = 'warn';
         } else if (op) {
           if (!op.heatedAt && t.actual != null && t.actual >= op.temp - 3) op.heatedAt = Date.now();

@@ -13,6 +13,7 @@ import { openTune } from '../sheets/tune.js';
 import { openLiveCamera } from '../sheets/camera.js';
 import { openModel3d } from '../sheets/model3d.js';
 import { openAfterPrint } from '../sheets/afterprint.js';
+import { startChange, openChange } from '../sheets/change.js';
 import { storedMedia, saveMedia } from '../session.js';
 import { ModelView, canModel, loadModel, modelKey } from '../model3d.js';
 
@@ -187,6 +188,11 @@ export default {
 
     function actionsFor(s, ph) {
       const file = s.job && s.job.file;
+      // A filament change is under way: its page has the way on (Resume here would skip
+      // putting the nozzle back after a screen-led change)
+      if (s.change && ACTIVE.has(ph) && ph !== 'cancelling') {
+        return [{ label: 'Change Filament', icon: 'spool', tone: 'primary', run: () => openChange(ctx) }, tune, stop];
+      }
       switch (ph) {
         case 'printing':
         case 'resuming':
@@ -194,7 +200,11 @@ export default {
         case 'pausing':
           return [{ label: 'Pausing…', icon: 'pause', disabled: true }, tune, stop];
         case 'paused':
-          return [{ label: 'Resume', icon: 'play', tone: 'primary', run: () => ctx.client.resume() }, tune, stop];
+          return [
+            { label: 'Resume', icon: 'play', tone: 'primary', run: () => ctx.client.resume() },
+            { label: 'Change Filament', icon: 'spool', run: () => startChange(ctx) },
+            stop,
+          ];
         case 'cancelling':
           return [{ label: 'Stopping…', icon: 'stop', disabled: true }];
         case 'finished':

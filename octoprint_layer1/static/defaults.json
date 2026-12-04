@@ -48,7 +48,9 @@
     "purgeLength": 60,
     "purgeFeed": 240,
     "unloadExtra": 30,
-    "chunk": 50
+    "chunk": 50,
+    "parkLift": 10,
+    "park": null
   },
   "level": {
     "inset": 30,

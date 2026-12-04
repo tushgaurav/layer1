@@ -76,6 +76,10 @@ from its OctoPrint printer profile.
 - **Files**: OctoPrint's library with slicer thumbnails, folders, sorting by recent, name or
   print time, and list or grid view.
 - **Tune while printing**: speed modes, flow rate and the part fan.
+- **Filament change mid-print**: a colour change in the file (M600), a runout sensor, or the
+  Change Filament button brings up a step-by-step page (Unload, Insert, Purge, Resume). With
+  M600 in the firmware the printer does the moves and the screen answers its questions; without
+  it, the screen pauses, parks the nozzle, swaps the filament and puts the nozzle back.
 - **Print finished card**: a camera photo of the part, time taken against the estimate, filament
   used, the bed cooling down, and Print Again.
 - **After Print**: switch the heaters, fan and motors off and move Z out of the way after every

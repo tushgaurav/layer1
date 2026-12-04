@@ -401,6 +401,25 @@ body.portrait #stage { visibility: hidden; }
 .level .next small { font-size: 11.5px; font-weight: 550; opacity: 0.7; }
 .level .row-actions .btn { padding: 0 8px; gap: 6px; }
 
+/* ---------- change filament (mid-print): the steps down the side, what to do now beside them ---------- */
+.change { height: 100%; display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 8px; }
+.csteps { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.csteps li { flex: 1; display: flex; align-items: center; gap: 9px; padding: 0 10px; border-radius: var(--r); background: var(--surface); box-shadow: var(--edge); color: var(--text-3); font-size: 14px; font-weight: 550; }
+.csteps b { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); font-family: var(--mono); font-feature-settings: "ss09"; font-size: 12.5px; font-weight: 600; }
+.csteps b svg { width: 14px; height: 14px; }
+.csteps li[data-state="done"] { color: var(--text-2); }
+.csteps li[data-state="done"] b { background: var(--signal-dim); color: var(--signal-fg); }
+.csteps li[data-state="current"] { background: var(--signal-dim); color: var(--signal-fg); box-shadow: inset 0 0 0 1.5px var(--signal-line); }
+.csteps li[data-state="current"] b { background: var(--signal); color: var(--signal-ink); }
+.cmain { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 2px; }
+.cmain h3 { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; }
+.cmain p { flex: 1; min-height: 0; overflow: hidden; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.cmain .row-actions .btn { height: 52px; padding: 0 10px; }
+.cmain .ctools .btn { height: 40px; padding: 0 8px; gap: 6px; font-size: 13px; }
+.cmain .ctools .btn svg { width: 16px; height: 16px; }
+.modal.asked .label { margin-bottom: 4px; }
+.modal.asked h3 { margin-bottom: 14px; overflow-wrap: anywhere; }
+
 /* ---------- after print (Tune's header) ---------- */
 .apick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .aopt { position: relative; width: 100%; min-height: 62px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--edge); padding: 9px 40px 9px 12px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; }
@@ -900,6 +919,9 @@ html[data-dim] #app::after { content: ""; position: absolute; inset: 0; z-index:
   .move { grid-template-columns: minmax(198px, 1.6fr) minmax(64px, 0.5fr) minmax(0, 1fr); }
   .lock { top: 30%; }
   .level { grid-template-columns: minmax(226px, 1.2fr) minmax(0, 1fr); }
+  .change { grid-template-columns: minmax(124px, 0.5fr) minmax(0, 1fr); }
+  .cmain h3 { font-size: clamp(19px, 5cqh, 26px); }
+  .cmain p { font-size: clamp(13px, 3.4cqh, 16px); }
 
   /* files: as many gallery columns as fit; the file page's picture as big as the height allows */
   .scroll.grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }

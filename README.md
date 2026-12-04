@@ -34,6 +34,7 @@ tablet, or a phone turned sideways.
 - **File browser** with slicer thumbnails, folders, sort options, and grid/list view
 - **Jog controls** for XY, Z (bed), and extruder with configurable steps
 - **Filament management:** load, unload, and purge with Bowden-length support
+- **Filament change mid-print:** a colour change in the file (M600), a runout sensor, or Change Filament brings up a step-by-step page: Unload, Insert, Purge, Resume. Printers whose firmware does M600 do the moves themselves and the screen answers their questions; for the rest, the screen pauses, parks the nozzle, swaps the filament and puts the nozzle back
 - **Tune while printing:** speed modes, flow rate, and part fan
 - **Print history:** every print that finished, failed, or was stopped, with totals and Print Again (earlier prints are imported from OctoPrint)
 - **Maintenance reminders:** tasks like oiling the Z screw or checking belts, each due after so many hours of printing; a dot on More when one is due, and Mark Done to start its count again

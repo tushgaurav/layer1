@@ -173,9 +173,13 @@ export const DEMO_CAMERA = CAMERA;
 export const DEMO_PRINTER = { name: 'Demo Printer', buildVolume: [220, 220, 250], origin: 'lowerleft' };
 
 export class MockClient extends Emitter {
-  constructor(cfg, scenario = 'idle') {
+  /** opts.m600: the firmware does M600 itself, with host prompts (false: it answers "Unknown command"). */
+  constructor(cfg, scenario = 'idle', { m600 = true } = {}) {
     super();
     this.cfg = cfg;
+    this.m600 = m600;
+    this.openPrompt = null; // the question the "firmware" has open: { text, choices }
+    this.promptTimer = null;
     this.base = './';
     this.fileList = makeFiles();
     this.historyList = makeHistory(this.fileList);
@@ -321,28 +325,107 @@ export class MockClient extends Emitter {
   async flowrate(f) { this.emit('logs', [`Send: M221 S${f}`]); return this._ok(null); }
 
   async gcode(commands) {
-    const pos = this.pos || (this.pos = { x: 0, y: 0, z: 0 }); // so M114 can answer, as after M400
+    // where the nozzle is, so M114 can answer as after M400: mid-print, somewhere over the part
+    if (!this.pos) {
+      const z = this.job ? this._status().currentZ : null;
+      this.pos = z != null ? { x: 112.4, y: 96.8, z: +z.toFixed(2), e: 1532.17 } : { x: 0, y: 0, z: 0, e: 0 };
+    }
+    const pos = this.pos;
     let homing = false;
     let report = false;
+    let m600 = false;
+    let relative = false;
     for (const c of [].concat(commands)) {
       const m = /^(M10[49]|M140|M190)\s+S(\d+)/i.exec(c);
       if (m) { if (/M1(04|09)/i.test(m[1])) this.t.tool0.target = +m[2]; else this.t.bed.target = +m[2]; }
       if (/^G28\b/i.test(c)) { homing = true; Object.assign(pos, { x: 0, y: 0, z: 0 }); }
-      if (/^G[01]\b/i.test(c)) for (const [, axis, v] of c.matchAll(/\b([XYZ])(-?[\d.]+)/gi)) pos[axis.toLowerCase()] = +v;
+      if (/^G9([01])\b/i.test(c)) relative = c[2] === '1';
+      if (/^G92\b/i.test(c)) for (const [, v] of c.matchAll(/\bE(-?[\d.]+)/gi)) pos.e = +v;
+      if (/^G[01]\b/i.test(c)) {
+        for (const [, axis, v] of c.matchAll(/\b([XYZE])(-?[\d.]+)/gi)) {
+          const k = axis.toLowerCase();
+          pos[k] = relative && k !== 'e' ? pos[k] + +v : +v;
+        }
+      }
       if (/^M114\b/i.test(c)) report = true;
+      if (/^M600\b/i.test(c)) m600 = true;
     }
     this.emit('logs', [].concat(commands).map((c) => `Send: ${c}`));
     if (report) {
-      const line = `Recv: X:${pos.x.toFixed(2)} Y:${pos.y.toFixed(2)} Z:${pos.z.toFixed(2)} E:0.00 Count X:0 Y:0 Z:0`;
+      const f = (v) => v.toFixed(2);
+      const line = `Recv: X:${f(pos.x)} Y:${f(pos.y)} Z:${f(pos.z)} E:${f(pos.e)} Count X:0 Y:0 Z:0`;
       setTimeout(() => this.emit('logs', [line, 'Recv: ok']), homing ? 5000 : 1800);
     }
+    if (m600) this._m600();
     return this._ok(null);
+  }
+
+  // ~~ M600, as Marlin does it with ADVANCED_PAUSE_FEATURE and HOST_PROMPT_SUPPORT: it tells
+  // OctoPrint it paused, parks and unloads, then asks through the Action Command Prompt plugin
+
+  _m600() {
+    if (!this.m600) {
+      setTimeout(() => this.emit('logs', ['Recv: echo:Unknown command: "M600"', 'Recv: ok']), 500);
+      return;
+    }
+    setTimeout(() => {
+      this.emit('logs', ['Recv: //action:paused']);
+      if (this.state === 'printing') { this.state = 'paused'; this.emit('event', 'PrintPaused', {}); }
+      this._show('Pause', ['Dismiss']);
+      this._ask('Nozzle Parked', ['Continue'], 7000); // parking and unloading take a while
+    }, 600);
+  }
+
+  /** The firmware opens a question after a while (one at a time). */
+  _ask(text, choices, delay = 0) {
+    clearTimeout(this.promptTimer);
+    this.promptTimer = setTimeout(() => this._show(text, choices), delay);
+  }
+
+  /** ...and now, closing any open one first, as Marlin does. */
+  _show(text, choices) {
+    if (this.openPrompt) this.emit('prompt', { action: 'close' });
+    this.openPrompt = { text, choices };
+    this.emit('logs', [`Recv: //action:prompt_begin ${text}`, ...choices.map((c) => `Recv: //action:prompt_button ${c}`), 'Recv: //action:prompt_show']);
+    this.emit('prompt', { action: 'show', text, choices });
+  }
+
+  _endAsk() {
+    clearTimeout(this.promptTimer);
+    if (!this.openPrompt) return;
+    this.openPrompt = null;
+    this.emit('prompt', { action: 'close' });
+  }
+
+  prompt() { return this._ok(this.openPrompt ? { ...this.openPrompt } : {}); }
+
+  async promptSelect(i) {
+    await wait(120);
+    const p = this.openPrompt;
+    if (!p) throw new ApiError(409, 'No active prompt');
+    this.openPrompt = null;
+    this.emit('prompt', { action: 'close' });
+    this.emit('logs', [`Send: M876 S${i}`]);
+    if (p.text === 'Nozzle Parked') {
+      this._ask('Paused', ['PurgeMore', 'Continue'], 8000); // loads, then purges
+    } else if (p.text === 'Paused' && /purge/i.test(p.choices[i])) {
+      this._ask('Paused', ['PurgeMore', 'Continue'], 3000);
+    } else if (p.text === 'Paused') {
+      this._show('Resuming', ['Dismiss']);
+      setTimeout(() => {
+        this._endAsk();
+        this.emit('logs', ['Recv: //action:resumed']);
+        if (this.state === 'paused') { this.state = 'printing'; this.emit('event', 'PrintResumed', {}); }
+      }, 2500);
+    }
+    return null;
   }
 
   async pause() { if (this.state === 'printing') { this.state = 'paused'; this.emit('event', 'PrintPaused', {}); } return this._ok(null); }
   async resume() { if (this.state === 'paused') { this.state = 'printing'; this.emit('event', 'PrintResumed', {}); } return this._ok(null); }
 
   async cancel() {
+    this._endAsk();
     this.state = 'cancelling';
     setTimeout(() => {
       this.state = 'operational';

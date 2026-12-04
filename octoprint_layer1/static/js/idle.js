@@ -16,5 +16,8 @@ export function idleFor() { return Date.now() - last; }
 /** Count as activity without a touch, e.g. when the screen wakes for a finished print. */
 export function activity() { last = Date.now(); }
 
-/** Pairing and touch calibration need the screen: never lock or sleep over them. */
-export function screenBusy() { return !!document.querySelector('.takeover, .calib'); }
+/**
+ * Pairing and touch calibration need the screen, and so does a filament change (someone is
+ * standing at the printer, filament in hand): never lock or sleep over them.
+ */
+export function screenBusy() { return !!document.querySelector('.takeover, .calib, .change'); }
