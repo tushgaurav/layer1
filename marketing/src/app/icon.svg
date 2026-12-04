@@ -1,5 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#c8f251"/>
-  <!-- bold "1", drawn as a path so it renders the same without fonts -->
-  <path d="M15.25 8H19.75V24H15.25V12.4L12.25 13.9V10Z" fill="#10150a"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#21252b"/>
+      <stop offset="100%" stop-color="#111316"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#404652"/>
+      <stop offset="100%" stop-color="#1c1f25"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="76%" r="50%">
+      <stop offset="0%" stop-color="#c8f251" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#c8f251" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="url(#bg)" stroke="url(#rim)" stroke-width="1"/>
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="url(#glow)"/>
+  <path d="M16 13.7L26.8 19.1V21.7L16 27.1L5.2 21.7V19.1Z" fill="#c8f251"/>
+  <path d="M16 24.5L26.8 19.1V21.7L16 27.1Z" fill="#92be1e"/>
+  <path d="M16 13.7L26.8 19.1L16 24.5L5.2 19.1Z" fill="#dcfa82"/>
+  <path d="M16 14.3L24.8 18.7L16 23.1L7.2 18.7Z" fill="#10150a" fill-opacity="0.22"/>
+  <path d="M16 9.8L25.2 14.4V16.7L16 21.3L6.8 16.7V14.4Z" fill="#606877"/>
+  <path d="M16 19L25.2 14.4V16.7L16 21.3Z" fill="#434955"/>
+  <path d="M16 9.8L25.2 14.4L16 19L6.8 14.4Z" fill="#828b9a"/>
+  <path d="M16 10.2L24 14.2L16 18.2L8 14.2Z" fill="#111316" fill-opacity="0.24"/>
+  <path d="M16 5L24.4 9.2V11.5L16 15.7L7.6 11.5V9.2Z" fill="#cfd4dc"/>
+  <path d="M16 13.4L24.4 9.2V11.5L16 15.7Z" fill="#9ea6b3"/>
+  <path d="M16 5L24.4 9.2L16 13.4L7.6 9.2Z" fill="#f7f7f3"/>
 </svg>
