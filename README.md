@@ -6,7 +6,7 @@
 <p align="center">A full-screen touch UI for OctoPrint</p>
 
 <p align="center">
-  <img src="docs/image.png" alt="Layer1 home screen" width="480">
+  <img src="marketing/src/assets/screens/home.png" alt="Layer1 home screen" width="480">
 </p>
 
 ---
