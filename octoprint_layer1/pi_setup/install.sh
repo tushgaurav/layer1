@@ -2,7 +2,7 @@
 # Put Layer1 on the Pi's own screen in one go: the screen driver, then the kiosk
 # (a minimal X11 running only Chromium, started at boot). It ships inside the
 # plugin, so it always matches the installed version. OctoPrint shows the exact
-# path under Settings -> Layer1. Safe to re-run.
+# path under Settings -> Layer1 Touch UI. Safe to re-run.
 #
 #   sudo bash install.sh                      3.5" ILI9486 screen (Waveshare (A) and clones), landscape
 #   sudo bash install.sh piscreen 270         the same, landscape upside down (0/180 = portrait)

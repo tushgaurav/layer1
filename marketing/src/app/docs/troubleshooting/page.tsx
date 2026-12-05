@@ -11,7 +11,7 @@ export default function Troubleshooting() {
     <>
       <h1>Troubleshooting</h1>
       <p className="docs-lede">
-        Start with the status in OctoPrint under <strong>Settings → Layer1</strong>: it shows
+        Start with the status in OctoPrint under <strong>Settings → Layer1 Touch UI</strong>: it shows
         whether the kiosk is installed and running, and whether a screen is paired.
       </p>
 

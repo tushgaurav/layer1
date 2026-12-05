@@ -1,5 +1,5 @@
 /*
- * Layer1's setup page inside OctoPrint's own UI (Settings > Layer1, and a step of the
+ * Layer1's setup page inside OctoPrint's own UI (Settings > Layer1 Touch UI, and a step of the
  * first-run wizard; both show templates/layer1_setup.jinja2). This is not part of the
  * touch UI. It shows whether the kiosk service is installed and the screen is paired,
  * and in Settings it edits Layer1's settings (templates/layer1_settings.jinja2), which

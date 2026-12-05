@@ -19,7 +19,7 @@ export default function Screens() {
         <p>
           The commands on this page use <code>$L1</code> for the plugin&rsquo;s{" "}
           <code>pi_setup</code> folder: the folder of the installer that{" "}
-          <strong>Settings → Layer1</strong> shows. Set it once per SSH session:
+          <strong>Settings → Layer1 Touch UI</strong> shows. Set it once per SSH session:
         </p>
         <Code>{`
 L1="$(~/oprint/bin/python -c "import importlib.util as u; print(u.find_spec('octoprint_layer1').submodule_search_locations[0])")/pi_setup"

@@ -2,7 +2,7 @@
 """Layer1: a full-screen touch UI for OctoPrint, made for small touch screens.
 
 The plugin serves a static single-page app, its config (OctoPrint's settings for
-the plugin, edited in Settings > Layer1), a read-only Pi health summary for the
+the plugin, edited in Settings > Layer1 Touch UI), a read-only Pi health summary for the
 quick-info panel, the print history it records from OctoPrint's print events, and
 the maintenance reminders worked out from that history (maintenance.py).
 Inside OctoPrint's own UI it adds a setup page (Settings, and a first-run wizard
@@ -109,7 +109,7 @@ class Layer1Plugin(
             return json.load(f)
 
     # ~~ SettingsPlugin: the config lives in OctoPrint's settings (config.yaml, plugins.layer1),
-    # edited in Settings > Layer1. Keys the form leaves out can still be set in config.yaml.
+    # edited in Settings > Layer1 Touch UI. Keys the form leaves out can still be set in config.yaml.
 
     def get_settings_defaults(self):
         # The touch UI reads the same file for demo mode and when the plugin isn't there
@@ -348,7 +348,7 @@ class Layer1Plugin(
         # source zip.
         return {
             "layer1": {
-                "displayName": "Layer1",
+                "displayName": "Layer1 Touch UI",
                 "displayVersion": self._plugin_version,
                 "type": "github_release",
                 "user": "tushgaurav",
@@ -359,7 +359,7 @@ class Layer1Plugin(
         }
 
 
-__plugin_name__ = "Layer1"
+__plugin_name__ = "Layer1 Touch UI"
 __plugin_description__ = "Full-screen touch UI for any printer, on a small Raspberry Pi screen"
 __plugin_author__ = "Tushar Gaurav"
 __plugin_url__ = "https://layer1.nodebench.com"
