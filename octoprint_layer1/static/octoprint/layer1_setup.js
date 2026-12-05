@@ -52,7 +52,7 @@ $(function () {
         });
 
         self.showPrinterProfiles = function () {
-            $('a[href="#settings_printerProfiles"]').first().tab("show");
+            self.settingsViewModel.selectTab("settings_printerProfiles");
         };
 
         self.addPreset = function () {

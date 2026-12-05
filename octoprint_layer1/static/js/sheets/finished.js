@@ -8,6 +8,7 @@
 import { icon } from '../icons.js';
 import { refs, esc, setText, setData, fmtDuration, fmtTemp, displayName, filamentUse, fmtFilament, bust, camTransform } from '../util.js';
 import { IDLE, ACTIVE, phaseOf, flattenFiles, thumbUrl } from '../model.js';
+import { setThumb } from '../thumbs.js';
 import { scrim, attempt, toast, closeSheets } from '../ui.js';
 
 const COOL_ENOUGH = 35; // °C: below this, parts come off most beds easily
@@ -57,13 +58,14 @@ export function showFinished(ctx, done = {}) {
   const thumb = thumbUrl(file, ctx.base);
   const sources = [];
   if (cam.enabled && cam.snapshot) sources.push({ src: bust(cam.snapshot), transform: camTransform(cam), cls: 'photo' });
-  if (thumb) sources.push({ src: thumb, transform: '', cls: 'model' });
+  if (thumb) sources.push({ src: thumb, transform: '', cls: 'model', thumb: true });
   const tryNext = () => {
     const next = sources.shift();
     if (!next) { r.img.classList.add('hidden'); return; }
     r.img.className = next.cls;
     r.img.style.transform = next.transform;
-    r.img.src = next.src;
+    if (next.thumb) setThumb(r.img, next.src);
+    else r.img.src = next.src;
   };
   r.img.onerror = tryNext;
   tryNext();

@@ -13,8 +13,10 @@ license-files = ["LICENSE"]
 authors = [{ name = "Tushar Gaurav", email = "tushar.gaurav416@gmail.com" }]
 requires-python = ">=3.9,<4"
 # OctoPrint itself is intentionally NOT listed: installing into OctoPrint's own
-# virtualenv must never try to upgrade or reinstall OctoPrint.
-dependencies = []
+# virtualenv must never try to upgrade or reinstall OctoPrint. psutil (sysinfo.py) is one of
+# OctoPrint's own dependencies, so it is always there already; it is unpinned so pip never
+# changes OctoPrint's copy.
+dependencies = ["psutil"]
 keywords = ["octoprint", "plugin", "touchscreen", "kiosk", "touch ui", "raspberry pi"]
 classifiers = [
   "Framework :: OctoPrint",

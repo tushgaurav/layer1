@@ -3,6 +3,7 @@
 import { icon } from '../icons.js';
 import { esc, fmtDuration, fmtAgo, fmtBytes, displayName, filamentUse, fmtFilament } from '../util.js';
 import { ACTIVE, IDLE, phaseOf, thumbUrl } from '../model.js';
+import { thumbImg, loadThumbs } from '../thumbs.js';
 import { openSheet, attempt, toast } from '../ui.js';
 
 export function openFileDetail(ctx, file) {
@@ -17,7 +18,7 @@ export function openFileDetail(ctx, file) {
       const fil = fmtFilament(filamentUse(a, cfg.ui.filamentDensity)) || '—';
       body.innerHTML = `
         <div class="fdetail">
-          <div class="big-thumb">${icon('cube')}${url ? `<img alt="" src="${esc(url)}" onerror="this.remove()">` : ''}</div>
+          <div class="big-thumb">${icon('cube')}${url ? thumbImg(url) : ''}</div>
           <div style="min-width:0">
             <div class="fname">${esc(displayName(file))}</div>
             <div class="kv"><span>Print time</span><b>${esc(fmtDuration(a.estimatedPrintTime))}</b></div>
@@ -31,6 +32,7 @@ export function openFileDetail(ctx, file) {
             <button class="btn primary" data-a="print">${icon('play')}<span data-label>Print</span></button>
           </div>
         </div>`;
+      loadThumbs(body);
       const btn = body.querySelector('[data-a=print]');
       const label = body.querySelector('[data-label]');
       body.querySelector('[data-a=back]').addEventListener('click', () => sheet.close());

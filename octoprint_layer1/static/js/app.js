@@ -19,6 +19,7 @@ import { icon } from './icons.js';
 import { logo } from './logo.js';
 import { refs, setText, setHTML, toggle, setData, deepMerge, debounce, fmtTemp, fmtClock, setClock24 } from './util.js';
 import { PHASES, ACTIVE, phaseOf } from './model.js';
+import { setThumbKey } from './thumbs.js';
 import { initUI, toast, closeSheets, setScale } from './ui.js';
 import { setHostModel } from './host.js';
 
@@ -387,6 +388,7 @@ async function boot() {
   function startClient(key) {
     const client = demo ? new MockClient(cfg, demo) : new OctoClient({ base: ctx.base, apiKey: key, throttle: cfg.ui.socketThrottle });
     ctx.client = client;
+    setThumbKey(key);
     client.on('link', (link) => {
       store.set({ link });
       if (link === 'online' && !filesAt) ctx.refreshFiles();

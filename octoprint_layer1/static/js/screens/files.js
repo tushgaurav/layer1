@@ -4,6 +4,7 @@
 import { icon } from '../icons.js';
 import { refs, setText, show, toggle, esc, fmtDuration, fmtAgo, displayName, filamentUse, fmtFilament } from '../util.js';
 import { thumbUrl } from '../model.js';
+import { thumbImg, loadThumbs } from '../thumbs.js';
 import { makeScrollable, attempt, choiceDialog } from '../ui.js';
 import { openFileDetail } from '../sheets/file.js';
 import { storedFilesView, saveFilesView, storedFilesSort, saveFilesSort } from '../session.js';
@@ -83,7 +84,7 @@ export default {
       const last = f.prints && f.prints.last;
       const end = last ? `<span class="${last.success ? 'ok' : 'bad'}">${icon(last.success ? 'check' : 'cross')}</span>` : icon('right');
       return `<div class="frow" data-i="${i}">
-        <div class="thumb">${icon('cube')}${url ? `<img loading="lazy" alt="" src="${esc(url)}" onerror="this.remove()">` : ''}</div>
+        <div class="thumb">${icon('cube')}${url ? thumbImg(url) : ''}</div>
         <div style="min-width:0"><div class="name">${esc(displayName(f))}</div><div class="meta">${esc(meta)}</div></div>
         <div class="end">${end}</div></div>`;
     }
@@ -101,7 +102,7 @@ export default {
       const last = f.prints && f.prints.last;
       const badge = last ? `<span class="gstate ${last.success ? 'ok' : 'bad'}">${icon(last.success ? 'check' : 'cross')}</span>` : '';
       return `<div class="gcell" data-i="${i}">
-        <div class="gthumb">${icon('cube')}${url ? `<img loading="lazy" alt="" src="${esc(url)}" onerror="this.remove()">` : ''}${badge}</div>
+        <div class="gthumb">${icon('cube')}${url ? thumbImg(url) : ''}${badge}</div>
         <div class="name">${esc(displayName(f))}</div><div class="meta">${esc(meta)}</div></div>`;
     }
 
@@ -144,6 +145,7 @@ export default {
       r.list.innerHTML = entries.length
         ? entries.map(view === 'grid' ? cellHTML : rowHTML).join('')
         : `<div class="empty-state">${icon('files')}<b>No files here</b><span>Upload G-code from your slicer or OctoPrint’s web page.</span></div>`;
+      loadThumbs(r.list);
       scroller.update();
     }
 

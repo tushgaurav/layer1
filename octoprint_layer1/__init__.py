@@ -61,9 +61,7 @@ def _json_response(data):
     return response
 
 
-# octoscanner flags the public blueprint (SEC-API-0003). It is public on purpose, so the kiosk
-# can load the page before it is paired; see is_blueprint_protected.
-class Layer1Plugin(  # nosemgrep: SEC-API-0003
+class Layer1Plugin(
     octoprint.plugin.AssetPlugin,
     octoprint.plugin.BlueprintPlugin,
     octoprint.plugin.EventHandlerPlugin,
@@ -255,12 +253,10 @@ class Layer1Plugin(  # nosemgrep: SEC-API-0003
             "static_url_path": "/static",
         }
 
-    def is_blueprint_protected(self):
-        # The page and its assets are public so the kiosk browser can load them
-        # before it has been paired. That is all that is public: every other route
-        # here checks an OctoPrint permission itself, and so does every OctoPrint API
-        # call the page makes, so nothing works until someone approves its app key.
-        return False
+    # is_blueprint_protected stays True (the default): every route below needs a logged-in
+    # user or the screen's app key, and checks its own permission on top. OctoPrint always
+    # serves a blueprint's static files, so the kiosk can still load the page (static/index.html)
+    # before it is paired.
 
     def is_blueprint_csrf_protected(self):
         # POSTs from the screen carry its API key, which OctoPrint exempts from CSRF checks
@@ -268,6 +264,9 @@ class Layer1Plugin(  # nosemgrep: SEC-API-0003
 
     @octoprint.plugin.BlueprintPlugin.route("/", methods=["GET"])
     def index(self):
+        # Needs a login like the other routes, so a browser logged in to OctoPrint can use
+        # /plugin/layer1/. Links for other devices (the kiosk, the phone QR code) go straight
+        # to static/index.html.
         return flask.redirect(flask.url_for(".static", filename="index.html"))
 
     @octoprint.plugin.BlueprintPlugin.route("/config", methods=["GET"])
@@ -280,8 +279,6 @@ class Layer1Plugin(  # nosemgrep: SEC-API-0003
     @octoprint.plugin.BlueprintPlugin.route("/sysinfo", methods=["GET"])
     @Permissions.STATUS.require(403)
     def system_info(self):
-        # The blueprint is public (see above), so this route checks for itself: it needs
-        # the screen's application key, like every OctoPrint API call the page makes.
         return _json_response(sysinfo.collect(self._settings.global_get_basefolder("uploads")))
 
     @octoprint.plugin.BlueprintPlugin.route("/setup", methods=["GET"])

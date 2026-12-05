@@ -89,8 +89,14 @@ export function findFile(files, path) {
   return flattenFiles(files).find((f) => f.path === path) || null;
 }
 
-/** OctoPrint thumbnail (PrusaSlicer Thumbnails plugin and friends), as a URL. */
+/**
+ * A file's thumbnail, as a URL: OctoPrint's own (OctoPrint 2 reads them from the G-code and
+ * links them in refs.thumbnail), else the Slicer Thumbnails plugin's (file.thumbnail). Show it
+ * with thumbs.js, since OctoPrint's own need the screen's key.
+ */
 export function thumbUrl(file, base) {
+  const native = file && file.refs && file.refs.thumbnail;
+  if (native && typeof native === 'string') return native;
   const t = file && file.thumbnail;
   if (!t || typeof t !== 'string') return null;
   if (/^(data:|https?:|\/)/.test(t)) return t;

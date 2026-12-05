@@ -66,11 +66,12 @@ export default function Troubleshooting() {
 
       <h2 id="thumbnails">Files have no thumbnails</h2>
       <p>
-        Install the{" "}
+        Make sure your slicer saves thumbnails into the G-code; OctoPrint reads them from there.
+        If it still finds none, the{" "}
         <a href="https://plugins.octoprint.org/plugins/prusaslicerthumbnails/">
-          PrusaSlicer Thumbnails
+          Slicer Thumbnails
         </a>{" "}
-        plugin, and make sure your slicer saves thumbnails into the G-code.
+        plugin is worth a try: Layer1 shows its thumbnails too.
       </p>
 
       <h2 id="old-ui">Updated the plugin, but the screen shows the old version</h2>

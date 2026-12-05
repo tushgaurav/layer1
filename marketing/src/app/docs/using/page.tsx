@@ -41,12 +41,12 @@ export default function Using() {
         <strong>Print</strong>.
       </p>
       <p>
-        Thumbnails come from your slicer through the{" "}
+        Thumbnails are the pictures your slicer saves into the G-code. OctoPrint reads them
+        itself, and Layer1 also shows the ones from the{" "}
         <a href="https://plugins.octoprint.org/plugins/prusaslicerthumbnails/">
-          PrusaSlicer Thumbnails
+          Slicer Thumbnails
         </a>{" "}
-        plugin, which works with PrusaSlicer, OrcaSlicer, SuperSlicer and Cura. Without it, files
-        show a placeholder.
+        plugin. Files without one show a placeholder.
       </p>
 
       <h2 id="heat">Heat</h2>
