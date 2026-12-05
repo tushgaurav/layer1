@@ -2,7 +2,7 @@
 """Maintenance: jobs like oiling the Z screw that come round every so many hours of printing.
 
 The tasks and how often they come round are in the settings (maintenance.tasks, a list of
-{"name": "Lubricate Z screw", "hours": 100}, edited in Settings > Layer1). The hours printed
+{"name": "Lubricate Z screw", "hours": 100}, edited in Settings > Layer1 Touch UI). The hours printed
 since each was last done come from the print history (history.py), so all this keeps is
 when each task's count started, in maintenance.json in the plugin's data folder:
     {"Lubricate Z screw": {"since": 1732600000.0, "done": 1732600000.0}}

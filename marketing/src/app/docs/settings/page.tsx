@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 type Row = { key: string; def: string; text: React.ReactNode; yaml?: boolean };
 
-// Every setting, grouped the way OctoPrint's Settings → Layer1 form groups them.
+// Every setting, grouped the way OctoPrint's Settings → Layer1 Touch UI form groups them.
 // yaml: not in the form, only in config.yaml.
 const GROUPS: { id: string; title: string; rows: Row[] }[] = [
   {
@@ -194,7 +194,7 @@ export default function Settings() {
     <>
       <h1>Settings</h1>
       <p className="docs-lede">
-        Most settings are in OctoPrint under <strong>Settings → Layer1</strong>. When you save,
+        Most settings are in OctoPrint under <strong>Settings → Layer1 Touch UI</strong>. When you save,
         open screens reload by themselves.
       </p>
       <p>

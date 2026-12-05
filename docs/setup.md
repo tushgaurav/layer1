@@ -27,7 +27,7 @@
 * **`octoprint_layer1/pi_setup/`** – the Pi installer, shipped inside the plugin so it always
   matches the installed version. `install.sh` runs `setup-screen.sh` (screen driver in
   `config.txt`) and then `install-kiosk.sh` (Xorg + Chromium + the `layer1-kiosk` service, from
-  `kiosk_files/`). Settings → Layer1 shows the command with the real path
+  `kiosk_files/`). Settings → Layer1 Touch UI shows the command with the real path
   (`get_template_vars` → `plugin_layer1_install_script`). `.gitattributes` keeps these files LF
   so a wheel built on Windows still runs on the Pi.
 * **`tools/deploy.ps1`** – copies the plugin to the Pi from Windows and installs it with

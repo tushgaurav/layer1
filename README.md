@@ -2,7 +2,7 @@
   <img src="docs/layer1-logo.svg" alt="Layer1" width="200">
 </p>
 
-<h3 align="center">Layer1</h3>
+<h3 align="center">Layer1 Touch UI</h3>
 <p align="center">A full-screen touch UI for OctoPrint</p>
 
 <p align="center">
@@ -72,7 +72,7 @@ python -m http.server 8765
 Resize the window to see the layout adapt. At 480×320 you get exactly what the 3.5" screen shows.
 
 **Install on the Pi.** Install the plugin from OctoPrint's Plugin Manager, then run the one
-command shown under Settings → Layer1. The full guide is at
+command shown under Settings → Layer1 Touch UI. The full guide is at
 [layer1.nodebench.com/docs](https://layer1.nodebench.com/docs).
 
 ## Project structure

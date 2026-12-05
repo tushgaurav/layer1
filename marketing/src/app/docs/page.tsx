@@ -54,14 +54,14 @@ export default function GettingStarted() {
       </ol>
       <p>
         OctoPrint then shows a Layer1 setup step, which is also under{" "}
-        <strong>Settings → Layer1</strong>. It tells you whether the screen is set up yet and shows
+        <strong>Settings → Layer1 Touch UI</strong>. It tells you whether the screen is set up yet and shows
         the exact command for the next step.
       </p>
 
       <h2 id="put-it-on-the-screen">2. Put it on the screen</h2>
       <p>
         The plugin comes with an installer for the Pi. Copy the command from{" "}
-        <strong>Settings → Layer1</strong>, which has the real path filled in, and run it on the Pi
+        <strong>Settings → Layer1 Touch UI</strong>, which has the real path filled in, and run it on the Pi
         over SSH. It looks like this:
       </p>
       <Code>{`

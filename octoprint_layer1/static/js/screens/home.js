@@ -8,6 +8,7 @@ import {
   fmtDuration, fmtClock, fmtAgo, displayName, filamentUse, fmtFilament,
 } from '../util.js';
 import { PHASES, ACTIVE, phaseOf, findFile, thumbUrl, lastPrinted, jobPath, printedBytes } from '../model.js';
+import { setThumb } from '../thumbs.js';
 import { toast, attempt, confirmDialog, choiceDialog } from '../ui.js';
 import { openTune } from '../sheets/tune.js';
 import { openLiveCamera } from '../sheets/camera.js';
@@ -111,7 +112,7 @@ export default {
       }
     }
 
-    r.model.onerror = () => { badThumbs.add(r.model.getAttribute('src')); render(store.get()); };
+    r.model.onerror = () => { badThumbs.add(r.model.dataset.thumb); render(store.get()); };
 
     r.chip.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -281,7 +282,7 @@ export default {
       const show3d = modelSide && mine && m3d.status === 'ready';
       const loading3d = modelSide && !!key && m3d.status === 'loading';
       const showThumb = modelSide && !show3d && !!thumb;
-      if (showThumb && r.model.getAttribute('src') !== thumb) r.model.src = thumb;
+      if (showThumb && r.model.dataset.thumb !== thumb) setThumb(r.model, thumb);
 
       const was3d = !r.m3d.classList.contains('hidden');
       show(r.m3d, show3d);

@@ -6,6 +6,7 @@
 import { icon } from '../icons.js';
 import { esc, debounce, fmtDuration, fmtWhen, displayName, filamentUse, fmtFilament } from '../util.js';
 import { IDLE, ACTIVE, phaseOf, flattenFiles, thumbUrl } from '../model.js';
+import { thumbImg, loadThumbs } from '../thumbs.js';
 import { openSheet, closeSheets, makeScrollable, attempt, toast } from '../ui.js';
 
 const LIMIT = 100;
@@ -33,7 +34,7 @@ function fileOf(ctx, e) {
 
 function thumbHTML(ctx, file, cls) {
   const url = thumbUrl(file, ctx.base);
-  return `<div class="${cls}">${icon('cube')}${url ? `<img loading="lazy" alt="" src="${esc(url)}" onerror="this.remove()">` : ''}</div>`;
+  return `<div class="${cls}">${icon('cube')}${url ? thumbImg(url) : ''}</div>`;
 }
 
 export function openHistory(ctx) {
@@ -79,6 +80,7 @@ export function openHistory(ctx) {
           const more = data.total > data.entries.length
             ? `<div class="note hist-more">Showing the latest ${data.entries.length} of ${data.total} prints</div>` : '';
           list.innerHTML = data.entries.map(rowHTML).join('') + more;
+          loadThumbs(list);
         }
         scroller.update();
       }
@@ -143,6 +145,7 @@ function openEntry(ctx, e) {
             <button class="btn primary" data-a="print">${icon('again')}<span data-label>Print Again</span></button>
           </div>
         </div>`;
+      loadThumbs(body);
       const btn = body.querySelector('[data-a=print]');
       const label = body.querySelector('[data-label]');
       body.querySelector('[data-a=back]').addEventListener('click', () => sheet.close());

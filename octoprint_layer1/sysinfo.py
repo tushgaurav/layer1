@@ -3,11 +3,13 @@
 power/throttling, network (with the Wi-Fi name), memory, disk and uptime. Also
 whether the kiosk service is installed, for the setup page in OctoPrint's settings.
 
-Everything is read from /proc and /sys (no extra packages), except the Wi-Fi name,
-which comes from `iw` (or `iwgetid`) when installed, and the kiosk's state, from
-`systemctl`. Each reading is independent
-and comes back as None when it isn't available, e.g. on a machine that isn't a
-Pi, so one missing file never hides the rest.
+Temperature, memory, uptime and interface addresses and speeds come from psutil, which
+OctoPrint already depends on. What psutil doesn't cover is read from /proc and /sys: the
+throttle flags, the default route, Wi-Fi signal, which interfaces are physical and have a
+cable in, and the Pi's model. The Wi-Fi name comes from `iw` (or `iwgetid`) when installed,
+and the kiosk's state from `systemctl`. Each reading is independent and comes back as None
+when it isn't available, e.g. on a machine that isn't a Pi, so one missing reading never
+hides the rest.
 """
 from __future__ import absolute_import, unicode_literals
 
@@ -17,6 +19,8 @@ import shutil
 import socket
 import subprocess
 import time
+
+import psutil
 
 THROTTLE_SYSFS = "/sys/devices/platform/soc/soc:firmware/get_throttled"
 
@@ -30,12 +34,15 @@ def _read(path):
 
 
 def cpu_temp():
-    """SoC temperature in degrees C."""
-    text = _read("/sys/class/thermal/thermal_zone0/temp")
+    """SoC temperature in degrees C: the Pi's cpu_thermal sensor, else the first one found."""
     try:
-        return round(int(text.strip()) / 1000.0, 1)
-    except (AttributeError, ValueError):
+        sensors = psutil.sensors_temperatures()
+    except (AttributeError, OSError):  # AttributeError: psutil has no sensors on this OS
         return None
+    readings = sensors.get("cpu_thermal") or next(iter(sensors.values()), None)
+    if not readings or readings[0].current is None:
+        return None
+    return round(readings[0].current, 1)
 
 
 _vcgencmd_missing = False
@@ -156,7 +163,6 @@ def wifi_link(iface):
 
 
 SYS_NET = "/sys/class/net"
-SIOCGIFADDR = 0x8915  # Linux ioctl: an interface's IPv4 address
 
 
 def _attr(iface, name):
@@ -193,18 +199,19 @@ def interfaces(wireless_text):
 def iface_ip(iface):
     """IPv4 address of one interface, or None."""
     try:
-        import fcntl
-        import struct
-    except ImportError:
+        addrs = psutil.net_if_addrs().get(iface) or []
+    except OSError:
         return None
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    return next((a.address for a in addrs if a.family == socket.AF_INET), None)
+
+
+def iface_speed(iface):
+    """Link speed of one interface in Mb/s, or None when unknown."""
     try:
-        packed = fcntl.ioctl(s.fileno(), SIOCGIFADDR, struct.pack("256s", iface[:15].encode("utf-8")))
-        return socket.inet_ntoa(packed[20:24])
-    except (IOError, OSError):
+        stats = psutil.net_if_stats().get(iface)
+    except OSError:
         return None
-    finally:
-        s.close()
+    return stats.speed if stats and stats.speed > 0 else None
 
 
 def ethernet(names):
@@ -216,11 +223,7 @@ def ethernet(names):
     iface = (up or names)[0]
     if not up:
         return {"iface": iface, "connected": False, "ip": None, "speed": None}
-    try:
-        speed = int(_attr(iface, "speed"))
-    except (TypeError, ValueError):
-        speed = None
-    return {"iface": iface, "connected": True, "ip": iface_ip(iface), "speed": speed if speed and speed > 0 else None}
+    return {"iface": iface, "connected": True, "ip": iface_ip(iface), "speed": iface_speed(iface)}
 
 
 def network():
@@ -244,26 +247,20 @@ def network():
     }
 
 
-def parse_meminfo(text):
-    """{'total': bytes, 'available': bytes} from the text of /proc/meminfo."""
-    values = {}
-    for line in (text or "").splitlines():
-        key, _, rest = line.partition(":")
-        if key in ("MemTotal", "MemAvailable"):
-            try:
-                values[key] = int(rest.split()[0]) * 1024
-            except (IndexError, ValueError):
-                pass
-    if "MemTotal" not in values:
+def memory():
+    """{'total': bytes, 'available': bytes}"""
+    try:
+        mem = psutil.virtual_memory()
+    except OSError:
         return None
-    return {"total": values["MemTotal"], "available": values.get("MemAvailable")}
+    return {"total": mem.total, "available": mem.available}
 
 
 def uptime():
-    text = _read("/proc/uptime")
+    """Seconds since boot."""
     try:
-        return int(float(text.split()[0]))
-    except (AttributeError, IndexError, ValueError):
+        return max(0, int(time.time() - psutil.boot_time()))
+    except OSError:
         return None
 
 
@@ -307,7 +304,7 @@ def collect(disk_path):
         "throttled": throttled(),
         "load": load(),
         "cores": os.cpu_count(),
-        "mem": parse_meminfo(_read("/proc/meminfo")),
+        "mem": memory(),
         "disk": disk(disk_path),
         "uptime": uptime(),
         "net": network(),

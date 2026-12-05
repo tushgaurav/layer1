@@ -8,6 +8,7 @@ import { icon } from './icons.js';
 import { logo } from './logo.js';
 import { refs, setText, setHTML, setStyle, setData, show, toggle, esc, fmtTemp, fmtDuration, fmtClock, displayName } from './util.js';
 import { PHASES, ACTIVE, phaseOf, findFile, thumbUrl } from './model.js';
+import { setThumb } from './thumbs.js';
 import { mount, closeFullViews } from './ui.js';
 import { storedLocked, saveLocked, storedAutoLock } from './session.js';
 import { initIdle, idleFor, activity, screenBusy } from './idle.js';
@@ -103,7 +104,7 @@ export function lockScreen(ctx) {
       setData(r.bar, 'tone', meta.tone);
       const entry = findFile(s.files, file.path);
       const url = thumbUrl(entry, ctx.base);
-      if (thumbSrc !== 'bad' && url && url !== thumbSrc) { thumbSrc = url; r.thumb.src = url; }
+      if (thumbSrc !== 'bad' && url && url !== thumbSrc) { thumbSrc = url; setThumb(r.thumb, url); }
       show(r.thumbBox, !!url && thumbSrc !== 'bad');
     } else {
       // idle: the time is the headline

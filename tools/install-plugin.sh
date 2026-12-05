@@ -49,4 +49,4 @@ fi
 
 echo
 echo "Done. Layer1 is at:       http://$(hostname).local/plugin/layer1/"
-echo "Put it on the Pi's screen:  OctoPrint -> Settings -> Layer1 shows the command."
+echo "Put it on the Pi's screen:  OctoPrint -> Settings -> Layer1 Touch UI shows the command."

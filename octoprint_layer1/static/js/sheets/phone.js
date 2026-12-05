@@ -57,7 +57,8 @@ export function openPhone(ctx) {
         const base = `${lanOrigin(ctx, ip)}${ctx.base}`;
         links = [
           { name: 'OctoPrint', url: base },
-          { name: 'Layer1', url: `${base}plugin/layer1/` },
+          // the page itself: /plugin/layer1/ needs a login the phone may not have yet
+          { name: 'Layer1', url: `${base}plugin/layer1/static/index.html` },
         ];
         body.innerHTML = `<div class="qr-pair">${links.map((l, i) => `
           <button class="qr-card" data-i="${i}">

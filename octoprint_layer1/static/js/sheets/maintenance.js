@@ -1,6 +1,6 @@
 // Maintenance (from More): jobs like oiling the Z screw that come round every so many hours
 // of printing. The plugin keeps them (maintenance.py): the tasks and how often they come round
-// are in OctoPrint → Settings → Layer1, and the hours come from the print history. Mark Done
+// are in OctoPrint → Settings → Layer1 Touch UI, and the hours come from the print history. Mark Done
 // starts a task's count again. While one is due, the rail's More button has a dot and the
 // Maintenance tile a count, and a print that makes one due says so in a toast.
 
@@ -84,10 +84,10 @@ export function openMaintenance(ctx) {
             ? `<div class="empty-state">${icon('alert')}<b>Couldn’t load maintenance</b><span>${esc(s.maintenanceError)}</span></div>`
             : `<div class="empty-state">${icon('wrench')}<span>Loading…</span></div>`;
         } else if (!tasks.length) {
-          list.innerHTML = `<div class="empty-state">${icon('wrench')}<b>No maintenance tasks</b><span>Add them in OctoPrint → Settings → Layer1.</span></div>`;
+          list.innerHTML = `<div class="empty-state">${icon('wrench')}<b>No maintenance tasks</b><span>Add them in OctoPrint → Settings → Layer1 Touch UI.</span></div>`;
         } else {
           list.innerHTML = tasks.map(rowHTML).join('')
-            + '<div class="note hist-more">Hours of printing, from History. Change the tasks in OctoPrint → Settings → Layer1.</div>';
+            + '<div class="note hist-more">Hours of printing, from History. Change the tasks in OctoPrint → Settings → Layer1 Touch UI.</div>';
         }
         scroller.update();
       }

@@ -27,7 +27,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Layer1: a modern touchscreen interface for OctoPrint",
+  title: "Layer1 Touch UI: a modern touchscreen interface for OctoPrint",
   description:
     "Layer1 turns a Raspberry Pi and touchscreen into a modern control panel for your 3D printer. Monitor prints, control your printer and browse files from a clean, touch-friendly interface, powered by OctoPrint.",
 };

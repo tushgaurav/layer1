@@ -6,7 +6,7 @@
 layout: plugin
 
 id: layer1
-title: Layer1
+title: Layer1 Touch UI
 description: A full-screen touch interface for a 3.5" (480x320) Raspberry Pi screen, for any printer OctoPrint can drive.
 authors:
 - Tushar Gaurav
@@ -114,7 +114,7 @@ from its OctoPrint printer profile.
 
 The plugin serves the touch UI at `/plugin/layer1/`, so you can try it in any browser first.
 Getting it onto the Pi's screen needs the screen driver and a kiosk service. The plugin ships
-an installer for both, so there's nothing else to download: Settings → Layer1 shows the one
+an installer for both, so there's nothing else to download: Settings → Layer1 Touch UI shows the one
 command to run on the Pi, and whether the screen is set up and paired. See the
 [docs](https://layer1.nodebench.com/docs).
 
