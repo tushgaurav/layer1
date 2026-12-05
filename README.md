@@ -44,21 +44,6 @@ tablet, or a phone turned sideways.
 - **Dark and light themes** optimized for small SPI panels
 - **Fully offline:** fonts, icons, and assets are all bundled
 
-## How it works
-
-```
-Raspberry Pi (OctoPi)
-├── 3.5" SPI screen ← X11 (no desktop) ← Chromium kiosk
-│                       └── http://127.0.0.1/plugin/layer1/
-├── OctoPrint + Layer1 plugin (serves the touch UI)
-│     └── REST API + push socket, authenticated via app key
-└── USB → Your 3D printer
-```
-
-The plugin only serves static files. Every printer action goes through
-OctoPrint's normal API, so permissions, safety checks, and your existing
-plugins all still apply.
-
 ## Quick start
 
 **Try it on your PC** (no printer needed):
