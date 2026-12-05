@@ -10,7 +10,7 @@ description = "Full-screen touch UI for OctoPrint on a 480x320 Raspberry Pi scre
 readme = "README.md"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
-authors = [{ name = "Tushar Gaurav" }]
+authors = [{ name = "Tushar Gaurav", email = "tushar.gaurav416@gmail.com" }]
 requires-python = ">=3.9,<4"
 # OctoPrint itself is intentionally NOT listed: installing into OctoPrint's own
 # virtualenv must never try to upgrade or reinstall OctoPrint.
