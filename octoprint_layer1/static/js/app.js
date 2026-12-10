@@ -127,12 +127,22 @@ const BASE_W = 480;
 const BASE_H = 320;
 const MAX_W = 960; // a wider window (ultra-wide monitor) gets the canvas centred, not stretched
 
+// Height of the page that is actually on screen. iOS Safari keeps its top bar in landscape and
+// pushes the page down by scrolling it to a negative offset (visualViewport.offsetTop < 0) while
+// innerHeight still reports the whole screen, so a canvas sized to innerHeight ends that many
+// pixels below the bottom edge and its last row (the buttons) is out of reach. The page cannot
+// scroll to collapse the bar (html and body are overflow:hidden), so take the offset off.
+function visibleHeight() {
+  const vv = window.visualViewport;
+  return vv ? Math.min(innerHeight, Math.round(vv.height + Math.min(0, vv.offsetTop))) : innerHeight;
+}
+
 function fitStage(kiosk) {
   const app = document.getElementById('app');
   // Chromium won't make a window narrower than 500px, so on a 480px-wide screen the
   // kiosk viewport is wider than the screen. Fit to the visible screen instead.
   const w = kiosk ? Math.min(innerWidth, screen.width || innerWidth) : innerWidth;
-  const h = kiosk ? Math.min(innerHeight, screen.height || innerHeight) : innerHeight;
+  const h = kiosk ? Math.min(innerHeight, screen.height || innerHeight) : visibleHeight();
   // A phone held upright gets a "turn it sideways" card (#rotate); the layout is landscape.
   document.body.classList.toggle('portrait', !kiosk && h > w);
   document.body.classList.toggle('kiosk', kiosk);
@@ -237,6 +247,9 @@ async function boot() {
     <div id="rotate">${icon('again')}<b>Turn your phone sideways</b><span>Layer1 is laid out for landscape screens.</span></div>`);
   fitStage(kiosk);
   window.addEventListener('resize', () => fitStage(kiosk));
+  // iOS Safari folds or shows its bar without a window resize: follow the visible area too.
+  window.visualViewport?.addEventListener('resize', () => fitStage(kiosk));
+  window.visualViewport?.addEventListener('scroll', () => fitStage(kiosk));
 
   const cfg = await loadConfig(!!demo);
   if (demo) cfg.webcam = { ...cfg.webcam, enabled: true, snapshot: DEMO_CAMERA, stream: DEMO_CAMERA };

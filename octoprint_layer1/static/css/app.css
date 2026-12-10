@@ -150,6 +150,16 @@ svg { display: block; flex: none; }
    top left. #app is a size container, so the "bigger screens" rules at the end can respond
    to the canvas size. */
 #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+/* iOS Safari keeps its top bar in landscape while the page cannot scroll, and shifts the whole page
+   down to make room for it. Let the document scroll a little so a swipe folds the bar away, while the stage
+   stays stuck to the top and the interface does not move.
+   WebKit only: the kiosk browser is unaffected. */
+@supports (-webkit-touch-callout: none) {
+  html { overflow-y: auto; overscroll-behavior: none; }
+  body { overflow: visible; }
+  body { height: calc(100% + 120px); }
+  #stage { position: sticky; top: 0; height: calc(100% - 120px); }
+}
 body.kiosk, body.kiosk * { cursor: none !important; }  /* touch screen: no pointer parked where you last tapped */
 
 #app {
