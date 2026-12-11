@@ -3,7 +3,7 @@ import Link from "next/link";
 import printer from "@/assets/printer.png";
 import home from "@/assets/screens/home.png";
 import { ArrowUpRight, GitHubMark, OctoPrintMark } from "./icons";
-import { REPO, SETUP_GUIDE } from "@/lib/links";
+import { PLUGIN_PAGE, REPO, SETUP_GUIDE } from "@/lib/links";
 
 /**
  * The headline is drawn twice: once in white, and once in lime as a thin band that
@@ -90,12 +90,12 @@ export function Hero() {
               <span>Its interface doesn’t have to be.</span>
             </p>
             <div className="actions">
-              <Link className="cta" href={SETUP_GUIDE}>
+              <a className="cta" href={PLUGIN_PAGE} target="_blank" rel="noopener noreferrer">
                 <span>Get Started</span>
                 <span className="cta__icon">
                   <ArrowUpRight size={20} />
                 </span>
-              </Link>
+              </a>
             </div>
           </div>
           <p className="hero__meta">
