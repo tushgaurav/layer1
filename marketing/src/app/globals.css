@@ -248,14 +248,35 @@ button {
   --focus: #fff;
 }
 
+/* The mark and the word beside it share a baseline. Laid out inline rather than
+   with flex, because an inline image sits on the text baseline by its bottom edge:
+   lowering it by 6/55 of the logo's width (the room the SVG leaves under its letters,
+   viewBox 55 × 29 with the baseline at y = 23) drops its letters onto it. */
 .nav__logo {
   display: block;
+  color: #fff;
+  line-height: 1;
+  text-decoration: none;
   border-radius: 4px;
 }
 
 .nav__logo img {
+  /* inline (the global img rule makes it a block), its bottom dropped below the baseline */
+  display: inline-block;
   width: 74px;
   height: auto;
+  vertical-align: calc(74px * -6 / 55);
+}
+
+/* "TouchUI", split off from the mark by a hairline about as tall as the logo */
+.nav__wordmark {
+  display: inline-block;
+  margin-left: 14px;
+  padding: 5px 0 0 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.6);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .nav .pill {
@@ -354,10 +375,6 @@ button {
   /* a touch left of centre: the Z column on the right of the photo would otherwise
      cover the start of the right-hand words, and the floating screen balances the weight */
   translate: -56% 0;
-  /* where the hotend is in the photo (on the top gantry, this printer's bed moves
-     instead), as a share of the box */
-  --pin-x: 52.5%;
-  --pin-y: 19%;
   /* the floating Layer1 screen, beside the stock LCD it replaces */
   --screen-right: -36%;
   --screen-top: 53%;
@@ -381,64 +398,6 @@ button {
   height: 12%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(52, 44, 34, 0.42), rgba(52, 44, 34, 0) 100%);
-}
-
-.hero__reading {
-  position: absolute;
-  left: var(--pin-x);
-  bottom: calc(100% - var(--pin-y) + 96px);
-  translate: -50% 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px 0 14px;
-  border-radius: 999px;
-  background: rgba(247, 247, 243, 0.9);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--ink);
-  font-size: 15px;
-  white-space: nowrap;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 8px 24px -10px rgba(30, 40, 52, 0.45);
-}
-
-.hero__reading strong {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero__reading-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 3px rgba(200, 242, 81, 0.28);
-}
-
-/* A hairline from the reading down to a ring on the hotend. */
-.hero__pin {
-  position: absolute;
-  left: var(--pin-x);
-  top: calc(var(--pin-y) - 96px);
-  width: 22px;
-  height: 96px;
-  translate: -50% 0;
-  background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)) center top / 1px calc(100% - 22px) no-repeat;
-}
-
-.hero__pin::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -11px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: radial-gradient(circle, #fff 0 4px, rgba(255, 255, 255, 0.25) 5px);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 
 /* The 3.5-inch screen, floating where it would mount on the frame. */
@@ -607,8 +566,6 @@ button {
       layer-off 400ms ease-out 1900ms forwards;
   }
 
-  .hero__reading,
-  .hero__pin,
   .hero__screen {
     animation: appear 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 1850ms both;
   }
@@ -1221,12 +1178,6 @@ button {
     --screen-top: 54%;
   }
 
-  /* No room above the printer on a phone: the headline is there. */
-  .hero__reading,
-  .hero__pin {
-    display: none;
-  }
-
   .hero__foot {
     top: auto;
     bottom: 28px;
@@ -1355,22 +1306,27 @@ button {
   --focus: var(--signal);
 }
 
+/* Baseline-aligned like the homepage logo: see .nav__logo. */
 .docs-bar__home {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
+  display: block;
+  line-height: 1;
   text-decoration: none;
   border-radius: 4px;
 }
 
 .docs-bar__home img {
+  /* inline (the global img rule makes it a block), its bottom dropped below the baseline */
+  display: inline-block;
   width: 62px;
   height: auto;
+  vertical-align: calc(62px * -6 / 55);
 }
 
 .docs-bar__home span {
-  padding-left: 14px;
-  border-left: 1px solid var(--hair-dark);
+  display: inline-block;
+  margin-left: 14px;
+  padding: 4px 0 0 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.32);
   font-size: 15px;
   color: var(--on-dark-2);
 }
@@ -1392,6 +1348,23 @@ button {
   display: flex;
   align-items: center;
   gap: 8px 20px;
+}
+
+/* Install, GitHub and the theme toggle don't all fit beside the logo on a phone:
+   keep the icons and leave the labels to screen readers. */
+@media (max-width: 480px) {
+  .docs-bar__end {
+    gap: 16px;
+  }
+
+  .docs-bar__repo span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .theme-toggle {

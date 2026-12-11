@@ -9,7 +9,7 @@ export function Footer() {
         <Image
           className="footer__mark"
           src="/layer1-logo.svg"
-          alt="Layer1"
+          alt="Layer1 Touch UI"
           width={220}
           height={116}
         />
@@ -30,7 +30,7 @@ export function Footer() {
       </div>
       <div className="footer__fine">
         <p>
-          Layer1 is an open-source community project. It isn’t made by or affiliated with
+          Layer1 Touch UI is an open-source community project. It isn’t made by or affiliated with
           OctoPrint or any printer maker.
         </p>
       </div>
