@@ -35,8 +35,9 @@ export function Hero() {
   return (
     <header className="hero">
       <nav className="nav" aria-label="Main">
-        <a className="nav__logo" href="#top" aria-label="Layer1 home">
+        <a className="nav__logo" href="#top" aria-label="Layer1 Touch UI home">
           <Image src="/layer1-logo.svg" alt="" width={74} height={39} preload />
+          <span className="nav__wordmark">TouchUI</span>
         </a>
         <div className="nav__end">
           <Link className="nav__link" href={SETUP_GUIDE}>
@@ -70,14 +71,6 @@ export function Hero() {
             placeholder="empty"
           />
 
-          {/* What the printer is doing right now, pinned to the hotend. */}
-          <div className="hero__reading" aria-hidden="true">
-            <span className="hero__reading-dot" />
-            <span>Printing</span>
-            <strong>47%</strong>
-          </div>
-          <span className="hero__pin" aria-hidden="true" />
-
           {/* The 3.5-inch screen, floating where it mounts on the frame. */}
           <figure className="hero__screen">
             <Image
@@ -103,10 +96,6 @@ export function Hero() {
                   <ArrowUpRight size={20} />
                 </span>
               </Link>
-              <a className="text-link" href={REPO}>
-                <GitHubMark size={18} />
-                <span>Explore on GitHub</span>
-              </a>
             </div>
           </div>
           <p className="hero__meta">

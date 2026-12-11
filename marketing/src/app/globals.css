@@ -249,13 +249,27 @@ button {
 }
 
 .nav__logo {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  text-decoration: none;
   border-radius: 4px;
 }
 
 .nav__logo img {
   width: 74px;
   height: auto;
+}
+
+/* "TouchUI" set beside the mark, split off by a hairline like the docs bar. */
+.nav__wordmark {
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.45);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
 .nav .pill {
@@ -354,10 +368,6 @@ button {
   /* a touch left of centre: the Z column on the right of the photo would otherwise
      cover the start of the right-hand words, and the floating screen balances the weight */
   translate: -56% 0;
-  /* where the hotend is in the photo (on the top gantry, this printer's bed moves
-     instead), as a share of the box */
-  --pin-x: 52.5%;
-  --pin-y: 19%;
   /* the floating Layer1 screen, beside the stock LCD it replaces */
   --screen-right: -36%;
   --screen-top: 53%;
@@ -381,64 +391,6 @@ button {
   height: 12%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(52, 44, 34, 0.42), rgba(52, 44, 34, 0) 100%);
-}
-
-.hero__reading {
-  position: absolute;
-  left: var(--pin-x);
-  bottom: calc(100% - var(--pin-y) + 96px);
-  translate: -50% 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px 0 14px;
-  border-radius: 999px;
-  background: rgba(247, 247, 243, 0.9);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--ink);
-  font-size: 15px;
-  white-space: nowrap;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 8px 24px -10px rgba(30, 40, 52, 0.45);
-}
-
-.hero__reading strong {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero__reading-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 3px rgba(200, 242, 81, 0.28);
-}
-
-/* A hairline from the reading down to a ring on the hotend. */
-.hero__pin {
-  position: absolute;
-  left: var(--pin-x);
-  top: calc(var(--pin-y) - 96px);
-  width: 22px;
-  height: 96px;
-  translate: -50% 0;
-  background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)) center top / 1px calc(100% - 22px) no-repeat;
-}
-
-.hero__pin::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -11px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: radial-gradient(circle, #fff 0 4px, rgba(255, 255, 255, 0.25) 5px);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 
 /* The 3.5-inch screen, floating where it would mount on the frame. */
@@ -607,8 +559,6 @@ button {
       layer-off 400ms ease-out 1900ms forwards;
   }
 
-  .hero__reading,
-  .hero__pin,
   .hero__screen {
     animation: appear 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 1850ms both;
   }
@@ -1219,12 +1169,6 @@ button {
     --screen-w: 46%;
     --screen-right: -9%;
     --screen-top: 54%;
-  }
-
-  /* No room above the printer on a phone: the headline is there. */
-  .hero__reading,
-  .hero__pin {
-    display: none;
   }
 
   .hero__foot {
