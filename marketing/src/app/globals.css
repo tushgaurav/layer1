@@ -1338,6 +1338,23 @@ button {
   gap: 8px 20px;
 }
 
+/* Install, GitHub and the theme toggle don't all fit beside the logo on a phone:
+   keep the icons and leave the labels to screen readers. */
+@media (max-width: 480px) {
+  .docs-bar__end {
+    gap: 16px;
+  }
+
+  .docs-bar__repo span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .theme-toggle {
   display: inline-grid;
   place-items: center;

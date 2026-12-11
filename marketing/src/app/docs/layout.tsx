@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
-import { GitHubMark } from "@/components/icons";
+import { GitHubMark, OctoPrintMark } from "@/components/icons";
 import { DocsNav, DocsPager } from "@/components/docs/DocsNav";
 import { ThemeToggle } from "@/components/docs/ThemeToggle";
-import { REPO } from "@/lib/links";
+import { PLUGIN_PAGE, REPO } from "@/lib/links";
 
 export const metadata: Metadata = {
   title: { template: "%s · Layer1 Docs", default: "Layer1 Docs" },
@@ -22,6 +22,15 @@ export default function DocsLayout({ children }: LayoutProps<"/docs">) {
           <span>Docs</span>
         </Link>
         <div className="docs-bar__end">
+          <a
+            className="docs-bar__repo"
+            href={PLUGIN_PAGE}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <OctoPrintMark size={18} />
+            <span>Install</span>
+          </a>
           <a className="docs-bar__repo" href={REPO}>
             <GitHubMark size={18} />
             <span>GitHub</span>
