@@ -248,27 +248,34 @@ button {
   --focus: #fff;
 }
 
+/* The mark and the word beside it share a baseline. Laid out inline rather than
+   with flex, because an inline image sits on the text baseline by its bottom edge:
+   lowering it by 6/55 of the logo's width (the room the SVG leaves under its letters,
+   viewBox 55 × 29 with the baseline at y = 23) drops its letters onto it. */
 .nav__logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+  display: block;
   color: #fff;
+  line-height: 1;
   text-decoration: none;
   border-radius: 4px;
 }
 
 .nav__logo img {
+  /* inline (the global img rule makes it a block), its bottom dropped below the baseline */
+  display: inline-block;
   width: 74px;
   height: auto;
+  vertical-align: calc(74px * -6 / 55);
 }
 
-/* "TouchUI" set beside the mark, split off by a hairline like the docs bar. */
+/* "TouchUI", split off from the mark by a hairline about as tall as the logo */
 .nav__wordmark {
-  padding-left: 12px;
-  border-left: 1px solid rgba(255, 255, 255, 0.45);
+  display: inline-block;
+  margin-left: 14px;
+  padding: 5px 0 0 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.6);
   font-size: 17px;
   font-weight: 500;
-  line-height: 1.1;
   letter-spacing: -0.01em;
 }
 
@@ -1299,22 +1306,27 @@ button {
   --focus: var(--signal);
 }
 
+/* Baseline-aligned like the homepage logo: see .nav__logo. */
 .docs-bar__home {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
+  display: block;
+  line-height: 1;
   text-decoration: none;
   border-radius: 4px;
 }
 
 .docs-bar__home img {
+  /* inline (the global img rule makes it a block), its bottom dropped below the baseline */
+  display: inline-block;
   width: 62px;
   height: auto;
+  vertical-align: calc(62px * -6 / 55);
 }
 
 .docs-bar__home span {
-  padding-left: 14px;
-  border-left: 1px solid var(--hair-dark);
+  display: inline-block;
+  margin-left: 14px;
+  padding: 4px 0 0 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.32);
   font-size: 15px;
   color: var(--on-dark-2);
 }
