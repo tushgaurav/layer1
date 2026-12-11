@@ -93,7 +93,8 @@ export default function Using() {
         </li>
         <li>
           <strong>Display:</strong> dark or light theme, brightness, screen sleep, and touch
-          calibration.
+          calibration. In a phone or tablet browser, <strong>Full Screen</strong> hides the address
+          bar; on an iPhone, add Layer1 to the Home Screen instead and open it from there.
         </li>
         <li>
           <strong>Lock:</strong> shows the print big enough to read across the room. Hold to unlock.

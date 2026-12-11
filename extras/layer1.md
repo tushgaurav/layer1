@@ -107,6 +107,8 @@ from its OctoPrint printer profile.
   print finishing, failing or pausing.
 - **Network**: Wi-Fi or Ethernet details, the IP address, and QR codes that open OctoPrint and
   Layer1 on your phone.
+- **Full screen on phones**: More → Display → Full Screen hides the browser's address bar. On an
+  iPhone, add Layer1 to the Home Screen instead.
 - **Dark and light themes**, tuned for small SPI panels, and touch calibration from the screen.
 - **Fully offline**: fonts, icons and assets are bundled, so the Pi needs no internet.
 
