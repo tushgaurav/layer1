@@ -41,6 +41,7 @@ tablet, or a phone turned sideways.
 - **Print finished card:** a camera photo of the part, time taken vs. the estimate, filament used, bed cool-down, and Print Again
 - **Screen sleep:** goes dark after 2–30 minutes without a touch; a tap wakes it, and so does a print finishing, failing, or pausing
 - **Network page:** tap the Wi-Fi icon for Wi-Fi (name, signal bars) or Ethernet (link speed) details and the IP, plus QR codes that open OctoPrint and Layer1 on your phone
+- **Full screen on phones:** More → Display → Full Screen hides the browser's address bar (on an iPhone, add Layer1 to the Home Screen instead)
 - **Dark and light themes** optimized for small SPI panels
 - **Fully offline:** fonts, icons, and assets are all bundled
 

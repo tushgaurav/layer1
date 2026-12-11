@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="color-scheme" content="dark">
+  <!-- iPhone Safari can't put a page full screen (js/fullscreen.js): added to the Home Screen,
+       Layer1 opens without the browser's bars instead. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Layer1">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <title>Layer1 Touch UI</title>
   <script>
     // Theme before first paint: the screen's saved choice, else ?theme= / #theme= (app.js

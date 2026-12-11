@@ -1,12 +1,14 @@
-// Display: dark or light theme, brightness, screen sleep, and touch calibration (in the
-// header: it's needed once, when taps land in the wrong place).
+// Display: dark or light theme, brightness, screen sleep, and in the header, the things
+// needed once: touch calibration on the attached screen (when taps land in the wrong place),
+// Full Screen in a phone or tablet browser (to hide its address bar).
 
 import { icon } from '../icons.js';
-import { toggle } from '../util.js';
-import { openSheet } from '../ui.js';
+import { toggle, setHTML } from '../util.js';
+import { openSheet, toast } from '../ui.js';
 import { currentTheme, setTheme, saveSleep, storedBrightness, saveBrightness } from '../session.js';
 import { sleepMinutes } from '../sleep.js';
 import { openCalibration } from './calibrate.js';
+import { canFullscreen, isFullscreen, setFullscreen, onFullscreenChange, isIOS, isStandalone } from '../fullscreen.js';
 
 const OPTIONS = [
   { id: 'dark', name: 'Dark', icon: 'moon', note: 'Graphite. Best on screens with deep blacks.' },
@@ -22,6 +24,9 @@ export function openDisplay(ctx) {
       // Calibration is saved on the kiosk's computer (layer1-kiosk set-touch), so only the
       // attached screen offers it; a phone or tablet browser has nothing to calibrate.
       if (ctx.kiosk || ctx.demo) sheet.head.insertAdjacentHTML('beforeend', `<button class="chipbtn" data-a="calibrate">${icon('touch')}Calibrate Touch</button>`);
+      // The kiosk is full screen already. iPhone Safari can't do it for a page: say how instead.
+      if (!ctx.kiosk && canFullscreen()) sheet.head.insertAdjacentHTML('beforeend', '<button class="chipbtn" data-a="fullscreen"></button>');
+      else if (!ctx.kiosk && isIOS() && !isStandalone()) sheet.head.insertAdjacentHTML('beforeend', '<span class="note">Full screen: Share → Add to Home Screen</span>');
       body.innerHTML = `
         <div class="section"><div class="label">Theme</div>
           <div class="theme-pick">${OPTIONS.map((o) => `
@@ -59,7 +64,15 @@ export function openDisplay(ctx) {
       });
       const cal = sheet.head.querySelector('[data-a="calibrate"]');
       if (cal) cal.addEventListener('click', () => { sheet.close(); openCalibration(ctx); });
-      return null;
+      const fs = sheet.head.querySelector('[data-a="fullscreen"]');
+      if (!fs) return null;
+      const label = () => setHTML(fs, isFullscreen() ? `${icon('shrink')}Exit Full Screen` : `${icon('expand')}Full Screen`);
+      label();
+      fs.addEventListener('click', () => {
+        setFullscreen(!isFullscreen()).catch(() => toast('Full Screen Not Allowed Here', 'warn', 3500, 'expand'));
+      });
+      // follows the browser's own way out too (Back on Android, Esc on a computer)
+      return onFullscreenChange(label);
     },
   });
 }

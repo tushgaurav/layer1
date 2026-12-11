@@ -64,6 +64,7 @@ const ICONS = {
   alert: 'triangle-alert',
   cool: 'snowflake',
   expand: 'maximize-2',
+  shrink: 'minimize-2',
   layers: 'layers',
   flow: 'droplet',
   link: 'link',
