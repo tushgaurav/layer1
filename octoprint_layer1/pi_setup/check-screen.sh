@@ -33,17 +33,17 @@ done
 
 echo
 echo "== Touch controller"
-if grep -qiE 'ads7846|xpt2046|touch' /proc/bus/input/devices; then
+if grep -qiE 'ads7846|xpt2046|stmpe|touch' /proc/bus/input/devices; then
   # mawk (Pi OS default) has no IGNORECASE, so spell the cases out
-  awk 'BEGIN{RS=""} /[Aa][Dd][Ss]7846|[Xx][Pp][Tt]2046|[Tt]ouch/ {print}' /proc/bus/input/devices | grep -E '^(N|H):'
+  awk 'BEGIN{RS=""} /[Aa][Dd][Ss]7846|[Xx][Pp][Tt]2046|[Ss][Tt][Mm][Pp][Ee]|[Tt]ouch/ {print}' /proc/bus/input/devices | grep -E '^(N|H):'
 else
-  echo "No touch input device found. Check the dtoverlay line (the ads7846 touch part comes with it)."
+  echo "No touch input device found. Check the dtoverlay line (the touch part comes with it)."
 fi
 
 echo
 echo "== Kernel messages"
 if out="$(dmesg 2>/dev/null)"; then
-  echo "$out" | grep -iE 'ili9486|fbtft|fb_ili|ads7846|piscreen|mipi.dbi|waveshare' | tail -n 15 || echo "(nothing relevant)"
+  echo "$out" | grep -iE 'ili9486|fbtft|fb_ili|hx8357|ads7846|stmpe|piscreen|pitft|mipi.dbi|waveshare' | tail -n 15 || echo "(nothing relevant)"
 else
   echo "(run with sudo to include kernel messages)"
 fi
