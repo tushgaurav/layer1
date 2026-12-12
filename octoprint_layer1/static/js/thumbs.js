@@ -13,7 +13,19 @@ let apiKey = null;
 /** The screen's app key, for the thumbnails that need it. */
 export function setThumbKey(key) { apiKey = key; }
 
-const needsKey = (url) => url.includes('/downloads/thumbs/');
+// Only this OctoPrint's own downloads/thumbs/ route gets the key. A path with an encoded / or \
+// is refused: the browser keeps it as text, but a reverse proxy may decode it and send the
+// request somewhere else.
+function needsKey(url) {
+  try {
+    const target = new URL(url, document.baseURI);
+    const pluginPath = location.pathname.indexOf('/plugin/layer1/');
+    const root = pluginPath < 0 ? '/' : location.pathname.slice(0, pluginPath + 1);
+    return target.origin === location.origin
+      && target.pathname.startsWith(`${root}downloads/thumbs/`)
+      && !/%2f|%5c/i.test(target.pathname);
+  } catch { return false; }
+}
 
 // url -> Promise of a blob: URL, oldest first. OctoPrint's thumbnail URLs carry a cache
 // buster, so a URL always stands for the same picture.
@@ -25,7 +37,7 @@ function blobFor(url) {
   if (p) {
     blobs.delete(url); // used again: now the newest
   } else {
-    p = fetch(url, { headers: { 'X-Api-Key': apiKey } })
+    p = fetch(url, { headers: { 'X-Api-Key': apiKey }, redirect: 'error' })
       .then((res) => {
         if (!res.ok) throw new Error(`Thumbnail ${res.status}`);
         return res.blob();
