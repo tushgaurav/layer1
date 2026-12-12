@@ -25,7 +25,8 @@ export default function GettingStarted() {
         </li>
         <li>
           A screen on the Pi. Layer1 is made for 3.5&Prime; 480×320 SPI touchscreens (the ILI9486
-          kind sold as Waveshare (A) and many clones), and fills a 5&Prime; or 7&Prime; HDMI screen
+          kind sold as Waveshare (A) and many clones, or Adafruit&rsquo;s PiTFT 3.5&Prime;), and
+          fills a 5&Prime; or 7&Prime; HDMI screen
           just as well. See <Link href="/docs/screens">Screens and Touch</Link>.
         </li>
         <li>
