@@ -1,5 +1,7 @@
 // Version, plus what this screen remembers: its OctoPrint application key, theme, lock, sleep,
-// brightness, whether Home shows the camera or the model, and the Files view (list or grid) and sort.
+// brightness, Home layout, and the Files view (list or grid) and sort.
+
+import { homeLayout } from './home-layout.js';
 
 export const UI_VERSION = '0.2.1';
 
@@ -42,15 +44,19 @@ export function setTheme(theme) {
   applyTheme(theme);
 }
 
-// Home picture: 'cam' (live camera) or 'model' (the slicer thumbnail), toggled by its chip.
-const MEDIA_KEY = 'layer1.homeMedia';
+// Older screens only saved the Live/3D chip choice.
+const HOME_KEY = 'layer1.homeLayout';
 
-export function storedMedia() {
-  try { return localStorage.getItem(MEDIA_KEY) === 'model' ? 'model' : 'cam'; } catch { return 'cam'; }
+export function storedHomeLayout() {
+  try {
+    const data = localStorage.getItem(HOME_KEY);
+    return homeLayout(data ? JSON.parse(data) : { panel: localStorage.getItem('layer1.homeMedia') });
+  } catch { return homeLayout(); }
 }
 
-export function saveMedia(pref) {
-  try { localStorage.setItem(MEDIA_KEY, pref); } catch { /* remembered for this page load only */ }
+export function saveHomeLayout(store, layout) {
+  try { localStorage.setItem(HOME_KEY, JSON.stringify(layout)); } catch { /* this page load only */ }
+  store.set({ homeLayout: layout });
 }
 
 // Files view: 'list' (rows) or 'grid' (a gallery of thumbnails).

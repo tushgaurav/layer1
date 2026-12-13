@@ -7,12 +7,13 @@ import { toggle, setHTML } from '../util.js';
 import { openSheet, toast } from '../ui.js';
 import { currentTheme, setTheme, saveSleep, storedBrightness, saveBrightness } from '../session.js';
 import { sleepMinutes } from '../sleep.js';
+import { openHomeLayout } from './home-layout.js';
 import { openCalibration } from './calibrate.js';
 import { canFullscreen, isFullscreen, setFullscreen, onFullscreenChange, isIOS, isStandalone } from '../fullscreen.js';
 
 const OPTIONS = [
-  { id: 'dark', name: 'Dark', icon: 'moon', note: 'Graphite. Best on screens with deep blacks.' },
-  { id: 'light', name: 'Light', icon: 'sun', note: 'Easier to read on cheap panels with greyish blacks.' },
+  { id: 'dark', name: 'Dark', icon: 'moon' },
+  { id: 'light', name: 'Light', icon: 'sun' },
 ];
 const SLEEP = [0, 2, 5, 15, 30];
 const BRIGHTNESS = [100, 75, 50, 30]; // 30 is the floor: dimmer and the setting is hard to find again
@@ -27,21 +28,20 @@ export function openDisplay(ctx) {
       // The kiosk is full screen already. iPhone Safari can't do it for a page: say how instead.
       if (!ctx.kiosk && canFullscreen()) sheet.head.insertAdjacentHTML('beforeend', '<button class="chipbtn" data-a="fullscreen"></button>');
       else if (!ctx.kiosk && isIOS() && !isStandalone()) sheet.head.insertAdjacentHTML('beforeend', '<span class="note">Full screen: Share → Add to Home Screen</span>');
+      body.classList.add('display-settings');
       body.innerHTML = `
         <div class="section"><div class="label">Theme</div>
-          <div class="theme-pick">${OPTIONS.map((o) => `
-            <button class="theme-opt" data-pick="${o.id}">
-              <span class="sw ${o.id}"><i></i><i class="card"></i></span>
-              <b>${icon(o.icon)}${o.name}</b><small>${o.note}</small>
-            </button>`).join('')}
+          <div class="display-pick">
+            ${OPTIONS.map((o) => `<button class="seg" data-pick="${o.id}">${icon(o.icon)}${o.name}</button>`).join('')}
           </div>
         </div>
-        <div class="section"><div class="label">Brightness <em>dims the picture · the backlight stays on</em></div>
+        <div class="section"><div class="label">Brightness</div>
           <div class="grid-auto">${BRIGHTNESS.map((p) => `<button class="seg" data-bright="${p}">${p}%</button>`).join('')}</div>
         </div>
-        <div class="section"><div class="label">Screen sleep <em>goes dark after no touches · tap to wake</em></div>
+        <div class="section"><div class="label">Screen sleep</div>
           <div class="grid-auto">${SLEEP.map((m) => `<button class="seg" data-sleep="${m}">${m ? `${m} min` : 'Never'}</button>`).join('')}</div>
-        </div>`;
+        </div>
+        <button class="btn" data-layout>${icon('grid')}Customize Home${icon('right')}</button>`;
       const brightness = () => {
         const v = storedBrightness();
         return v != null ? v : +(ctx.cfg.ui.brightness || 100);
@@ -55,6 +55,7 @@ export function openDisplay(ctx) {
       };
       mark();
       body.addEventListener('click', (e) => {
+        if (e.target.closest('[data-layout]')) { openHomeLayout(ctx); return; }
         const pick = e.target.closest('[data-pick]');
         if (pick) { setTheme(pick.dataset.pick); mark(); return; }
         const bright = e.target.closest('[data-bright]');

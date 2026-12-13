@@ -1,4 +1,4 @@
-// Home: camera or 3D view of the print (the slicer picture when 3D isn't
+// Home: temperatures, camera or 3D view of the print (the slicer picture when 3D isn't
 // possible), the layer-stack progress gauge, job stats and the three actions
 // that matter right now.
 
@@ -14,7 +14,12 @@ import { openTune } from '../sheets/tune.js';
 import { openLiveCamera } from '../sheets/camera.js';
 import { openModel3d } from '../sheets/model3d.js';
 import { openAfterPrint } from '../sheets/afterprint.js';
-import { storedMedia, saveMedia } from '../session.js';
+import { saveHomeLayout } from '../session.js';
+import { degrees, STATS } from '../home-layout.js';
+import { openHomeLayout } from '../sheets/home-layout.js';
+import { openTemps } from '../sheets/temps.js';
+import { drawSpark, sparkSVG } from '../chart.js';
+import { HEATERS } from '../temps.js';
 import { ModelView, canModel, loadModel, modelKey } from '../model3d.js';
 
 const PITCH = 6; // one layer of the gauge: 4px + a 2px gap (see .stack in app.css)
@@ -35,11 +40,22 @@ export default {
           <div class="empty" data-r="empty"><span data-r="emptyIcon">${icon('camera')}</span><span data-r="emptyText"></span></div>
           <button class="chip hidden" data-r="chip"><i></i><span data-r="chipText">Live</span></button>
           <div class="expand hidden" data-r="expand">${icon('expand')}</div>
+          <button class="home-temps hidden" data-r="temps" aria-label="Temperature Graph">
+            ${HEATERS.map((key) => {
+              const stat = STATS[key === 'tool0' ? 'nozzle' : 'bed'];
+              return `<span class="home-heater" data-r="${key}">
+                <span>${icon(stat.icon)}${stat.label}</span>
+                <b data-r="${key}Actual"></b><small data-r="${key}Target"></small>
+                <span class="spark" data-r="${key}Spark">${sparkSVG()}</span>
+              </span>`;
+            }).join('')}
+          </button>
           <button class="chip after hidden" data-r="after">${icon('power')}<span>Shut Down After</span></button>
         </div>
         <div class="caption">
           <div class="t" data-r="capT"></div>
           <div class="s" data-r="capS"></div>
+          <button class="icon-btn" data-r="customize" aria-label="Customize Home" title="Customize Home">${icon('grid')}</button>
         </div>
         <div class="stack" data-r="stack"><div class="fill" data-r="fill"></div><div class="cur" data-r="cur"></div></div>
         <div class="info">
@@ -48,10 +64,7 @@ export default {
             <div class="pct"><b data-r="pct">0</b><span>%</span></div>
             <div class="left"><span data-r="left">—</span><small data-r="leftUnit"></small></div>
             <div class="eta" data-r="eta"></div>
-            <div class="rule"></div>
-            <div class="kv">${icon('layers')}<span>Height</span><b data-r="z">—</b></div>
-            <div class="kv">${icon('clock')}<span>Elapsed</span><b data-r="elapsed">—</b></div>
-            <div class="kv">${icon('speed')}<span>Speed</span><b data-r="speed">100%</b></div>
+            <div class="home-stats" data-r="stats"></div>
           </div>
           <div class="idle-only">
             <div class="title" data-r="title"></div>
@@ -74,7 +87,8 @@ export default {
 
     let visible = false;
     let camOk = null;          // null = not tried yet
-    let mediaPref = storedMedia(); // 'cam' or 'model' (the 3D view)
+    let statRows;
+    let stats;
     let thumb = null;
     const badThumbs = new Set();
     let modelFile = null;          // the file the model side shows: the job, or the last print when idle
@@ -116,9 +130,17 @@ export default {
 
     r.chip.addEventListener('click', (e) => {
       e.stopPropagation();
-      mediaPref = mediaPref === 'cam' ? 'model' : 'cam';
-      saveMedia(mediaPref);
-      render(store.get());
+      const layout = store.get().homeLayout;
+      // Toggle from the displayed view, even if we fell back to 3D after a failed snapshot.
+      const panel = r.chip.classList.contains('model') ? 'cam' : 'model';
+      if (panel === 'cam' && camOk === false) camOk = null;
+      saveHomeLayout(store, { ...layout, panel });
+    });
+
+    r.customize.addEventListener('click', () => openHomeLayout(ctx));
+    r.temps.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTemps(ctx);
     });
 
     // Shut Down Pi is on (After Print): say so where nobody can miss it
@@ -270,7 +292,39 @@ export default {
       setText(r.emptyText, text);
     }
 
+    let drawn = -1;
+    function renderSparks() {
+      if (!visible || store.get().homeLayout.panel !== 'temps' || drawn === ctx.temps.version) return;
+      drawn = ctx.temps.version;
+      for (const key of HEATERS) {
+        drawSpark(r[`${key}Spark`].firstElementChild, ctx.temps, key, 600, key === 'tool0' ? 30 : 15);
+      }
+    }
+    ctx.temps.subscribe(renderSparks);
+
+    function renderTemps(s) {
+      for (const key of HEATERS) {
+        const { actual, target } = s.temps?.[key] || {};
+        const on = target > 0;
+        setText(r[`${key}Actual`], degrees(actual));
+        setText(r[`${key}Target`], on ? `/ ${degrees(target)}` : target === 0 ? 'Off' : '');
+        const tone = actual == null ? 'muted' : on && actual < target - 3 ? 'heat'
+          : on && actual <= target + 5 ? 'ok' : on || actual > 50 ? 'cool' : 'muted';
+        setData(r[key], 'tone', tone);
+      }
+      renderSparks();
+    }
+
     function renderMedia(s) {
+      const mediaPref = s.homeLayout.panel;
+      const temps = mediaPref === 'temps';
+      show(r.temps, temps);
+      if (temps) {
+        for (const el of [r.cam, r.m3d, r.model, r.empty, r.chip, r.expand]) show(el, false);
+        syncSnap(false);
+        renderTemps(s);
+        return;
+      }
       const camLive = camOn && camOk === true;
       const key = canModel(modelFile) ? modelKey(modelFile) : null;
       const mine = !!key && m3d.key === key;
@@ -327,6 +381,14 @@ export default {
       const ph = phaseOf(s);
       const meta = PHASES[ph];
       show(r.after, !!(s.afterPrint && s.afterPrint.shutdown));
+      toggle(r.root, 'panel-right', s.homeLayout.right);
+      if (stats !== s.homeLayout.stats) {
+        stats = s.homeLayout.stats;
+        const rows = stats.map((id) => STATS[id]).filter((stat) => stat.read);
+        r.stats.innerHTML = rows.map((stat) =>
+          `<div class="kv">${icon(stat.icon)}<span>${stat.label}</span><b></b></div>`).join('');
+        statRows = rows.map((stat, i) => ({ read: stat.read, el: r.stats.children[i].lastElementChild }));
+      }
       const showJob = ACTIVE.has(ph) || ph === 'finished';
       toggle(r.root, 'is-job', showJob);
       setText(r.phase, meta.label);
@@ -355,9 +417,7 @@ export default {
           setText(r.leftUnit, left != null ? 'left' : '');
           setText(r.eta, left != null ? `Done ≈ ${fmtClock(new Date(Date.now() + left * 1000))}` : '');
         }
-        setText(r.z, s.currentZ != null ? `${Number(s.currentZ).toFixed(2)} mm` : '—');
-        setText(r.elapsed, fmtDuration(prog.printTime));
-        setText(r.speed, s.flow !== 100 ? `${s.feed}% · flow ${s.flow}%` : `${s.feed}%`);
+        for (const row of statRows) setText(row.el, row.read(s));
         setText(r.capT, displayName(file));
         const est = s.job.estimatedPrintTime;
         const use = filamentUse(s.job, cfg.ui.filamentDensity);

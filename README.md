@@ -27,6 +27,9 @@ tablet, or a phone turned sideways.
 
 ## Features
 
+- **Customizable Home:** tap the grid beside the filename or go to More → Display → Customize Home.
+  Choose Camera, 3D Model or Temperatures, swap sides, and pick or hide each of the three print stats.
+  Save Layout remembers your choices on this device. To restore the defaults, tap Reset then Save Layout.
 - **Live camera** with tap-to-fullscreen and a 3D G-code viewer
 - **Print progress** with layer gauge, time remaining, and ETA
 - **Temperature control** with quick presets (PLA, PETG, TPU, ABS) and a keypad
