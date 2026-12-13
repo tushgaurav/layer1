@@ -4,7 +4,7 @@
 // URL options
 //   ?demo[=printing|paused|finished|heating|offline|error]  simulated printer
 //   ?page=files|heat|move|more|calibrate|pair               open a screen at start
-//   ?sheet=tune|after|filament|level|printer|system|display|network|phone|quick|temps|history|maintenance|lock|locked
+//   ?sheet=tune|after|filament|level|printer|system|display|home|network|phone|quick|temps|history|maintenance|lock|locked
 //                                                           open a sheet at start (quick = the status bar's quick info,
 //                                                           lock = the Lock Screen settings, locked = lock the screen)
 //   ?sheet=finished|asleep|shutdown                         demo only: the print-finished card, a sleeping screen,
@@ -24,7 +24,7 @@ import { initUI, toast, closeSheets, setScale } from './ui.js';
 import { setHostModel } from './host.js';
 
 const NET_POLL_MS = 30000; // the status bar's Wi-Fi icon; the Network page polls faster while open
-import { loadKey, saveKey, forgetKey, storedTheme, applyTheme, storedBrightness, applyBrightness } from './session.js';
+import { loadKey, saveKey, forgetKey, storedHomeLayout, storedTheme, applyTheme, storedBrightness, applyBrightness } from './session.js';
 import home from './screens/home.js';
 import files from './screens/files.js';
 import heat from './screens/heat.js';
@@ -38,6 +38,7 @@ import { openFilament } from './sheets/filament.js';
 import { openLevel } from './sheets/level.js';
 import { openPrinter } from './sheets/printer.js';
 import { openSystem } from './sheets/system.js';
+import { openHomeLayout } from './sheets/home-layout.js';
 import { openDisplay } from './sheets/display.js';
 import { openPhone } from './sheets/phone.js';
 import { openNetwork, toggleNetwork, netGlyph } from './sheets/network.js';
@@ -57,7 +58,7 @@ import { numberPad } from './ui.js';
 const SCREENS = [home, files, heat, move, more];
 const SHEETS = {
   tune: openTune, after: openAfterPrint, filament: openFilament, level: openLevel, printer: openPrinter, system: openSystem, display: openDisplay,
-  network: openNetwork, phone: openPhone, quick: openQuickInfo, temps: openTemps, history: openHistory,
+  home: openHomeLayout, network: openNetwork, phone: openPhone, quick: openQuickInfo, temps: openTemps, history: openHistory,
   maintenance: openMaintenance, lock: openLockSettings, locked: lockScreen,
 };
 
@@ -261,6 +262,7 @@ async function boot() {
 
   const loopback = /^(127\.|localhost$|\[?::1\]?$)/.test(location.hostname);
   const store = createStore({
+    homeLayout: storedHomeLayout(),
     link: 'connecting',
     printer: { text: '', flags: {}, error: '' },
     temps: { tool0: { actual: null, target: null }, bed: { actual: null, target: null } },
