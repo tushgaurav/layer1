@@ -33,6 +33,12 @@ export function Footer() {
           Layer1 Touch UI is an open-source community project. It isn’t made by or affiliated with
           OctoPrint or any printer maker.
         </p>
+        <p>
+          Made with <span aria-label="love" role="img">❤️</span> by{" "}
+          <a className="footer__author" href="https://tushgaurav.com" target="_blank" rel="noopener">
+            Tushar Gaurav
+          </a>
+        </p>
       </div>
     </footer>
   );

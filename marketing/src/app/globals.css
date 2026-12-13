@@ -1111,6 +1111,15 @@ button {
   color: #80858c;
 }
 
+.footer__author {
+  color: var(--on-dark-2);
+  text-underline-offset: 3px;
+}
+
+.footer__author:hover {
+  color: var(--on-dark);
+}
+
 /* ───────────── Smaller screens ───────────── */
 
 @media (max-width: 1100px) {
