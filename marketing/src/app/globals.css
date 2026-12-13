@@ -253,7 +253,10 @@ button {
    lowering it by 6/55 of the logo's width (the room the SVG leaves under its letters,
    viewBox 55 × 29 with the baseline at y = 23) drops its letters onto it. */
 .nav__logo {
+  --logo-w: 74px;
   display: block;
+  flex-shrink: 0;
+  white-space: nowrap;
   color: #fff;
   line-height: 1;
   text-decoration: none;
@@ -263,9 +266,9 @@ button {
 .nav__logo img {
   /* inline (the global img rule makes it a block), its bottom dropped below the baseline */
   display: inline-block;
-  width: 74px;
+  width: var(--logo-w);
   height: auto;
-  vertical-align: calc(74px * -6 / 55);
+  vertical-align: calc(var(--logo-w) * -6 / 55);
 }
 
 /* "TouchUI", split off from the mark by a hairline about as tall as the logo */
@@ -285,6 +288,7 @@ button {
 
 .nav__end {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: clamp(16px, 2.4vw, 32px);
 }
@@ -1152,7 +1156,61 @@ button {
     padding: 0 18px;
     font-size: 15px;
   }
+}
 
+/* Phones: the logo, Docs and the repo button have to share one row, so the button
+   drops "View on" and then its whole label, keeping both for screen readers. */
+@media (max-width: 480px) {
+  .nav {
+    gap: 12px;
+  }
+
+  .nav__logo {
+    --logo-w: 60px;
+  }
+
+  .nav__wordmark {
+    margin-left: 10px;
+    padding-left: 10px;
+    font-size: 15px;
+  }
+
+  .nav__end {
+    gap: 16px;
+  }
+
+  .nav .pill {
+    height: 40px;
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .nav__repo-prefix {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
+@media (max-width: 349px) {
+  .nav .pill {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .nav__repo-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
+@media (max-width: 760px) {
   /* The headline stacks: "Old printer" from the left, "New tricks" stepped in from
      the right, and the printer stands in front of the last line. */
   .hero {

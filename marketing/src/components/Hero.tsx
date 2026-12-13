@@ -45,7 +45,9 @@ export function Hero() {
           </Link>
           <a className="pill pill--paper" href={REPO}>
             <GitHubMark size={20} />
-            <span>View on GitHub</span>
+            <span className="nav__repo-label">
+              <span className="nav__repo-prefix">View on </span>GitHub
+            </span>
           </a>
         </div>
       </nav>
