@@ -5,6 +5,7 @@
 #   sudo bash setup-screen.sh piscreen [rotate]      built-in kernel driver (DRM). Try this first.
 #   sudo bash setup-screen.sh waveshare35a [rotate]  Waveshare's own overlay (copy waveshare35a.dtbo
 #                                                    into the overlays folder first - see docs)
+#   sudo bash setup-screen.sh pitft35r [rotate]      Adafruit PiTFT 3.5" resistive (overlay built in)
 #   sudo bash setup-screen.sh remove                 undo
 #
 # rotate: 90 = landscape (default), 270 = landscape upside down, 0/180 = portrait.
@@ -27,7 +28,7 @@ BEGIN="# >>> layer1 screen >>>"
 END="# <<< layer1 screen <<<"
 MARK="#layer1-disabled# "
 
-case "$MODE" in piscreen|waveshare35a|remove) ;; *)
+case "$MODE" in piscreen|waveshare35a|pitft35r|remove) ;; *)
   sed -n '2,12p' "$0"; exit 1 ;;
 esac
 case "$ROT" in 0|90|180|270) ;; *) echo "rotate must be 0, 90, 180 or 270" >&2; exit 1 ;; esac
@@ -35,6 +36,11 @@ case "$ROT" in 0|90|180|270) ;; *) echo "rotate must be 0, 90, 180 or 270" >&2; 
 if [[ "$MODE" == waveshare35a && ! -f "$BOOT/overlays/waveshare35a.dtbo" ]]; then
   echo "Missing $BOOT/overlays/waveshare35a.dtbo." >&2
   echo "Get it from Waveshare's 3.5inch RPi LCD (A) wiki page and copy it there, then re-run." >&2
+  exit 1
+fi
+if [[ "$MODE" == pitft35r && ! -f "$BOOT/overlays/pitft35-resistive.dtbo" ]]; then
+  echo "Missing $BOOT/overlays/pitft35-resistive.dtbo. It comes with Raspberry Pi OS's kernel:" >&2
+  echo "update with 'sudo apt update && sudo apt full-upgrade', then re-run." >&2
   exit 1
 fi
 
@@ -62,12 +68,16 @@ if [[ "$MODE" == remove ]]; then
 fi
 
 # 2. comment out other SPI-screen / touch overlays that would fight ours
-sed -i -E "s/^(dtoverlay=(piscreen|waveshare35[a-z]?|tft35a|ads7846)([,:].*)?)$/${MARK}\1/" "$CFG"
+#    (pitft*: e.g. the block Adafruit's own installer adds)
+sed -i -E "s/^(dtoverlay=(piscreen|waveshare35[a-z]?|tft35a|ads7846|pitft[0-9]+(-[a-z]+)?)([,:].*)?)$/${MARK}\1/" "$CFG"
 
 # 3. Waveshare's fbtft overlay needs the firmware framebuffer, not KMS
 if [[ "$MODE" == waveshare35a ]]; then
   sed -i -E "s/^(dtoverlay=vc4-f?kms-v3d.*)$/${MARK}\1/" "$CFG"
   OVERLAY="dtoverlay=waveshare35a,rotate=${ROT}"
+elif [[ "$MODE" == pitft35r ]]; then
+  # HX8357D panel (fbtft) + STMPE610 touch. 16 MHz / 10 fps is what was tested on real hardware.
+  OVERLAY="dtoverlay=pitft35-resistive,rotate=${ROT},speed=16000000,fps=10"
 else
   OVERLAY="dtoverlay=piscreen,drm,speed=16000000,rotate=${ROT}"
 fi

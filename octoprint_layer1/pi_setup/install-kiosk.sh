@@ -52,6 +52,8 @@ if [[ ! -f /etc/layer1-kiosk.conf ]]; then
   install -m 640 -o root -g "$KUSER" "$FILES/layer1-kiosk.conf" /etc/layer1-kiosk.conf
 else
   echo "    keeping your existing /etc/layer1-kiosk.conf"
+  # the old default missed the Adafruit PiTFT's touch controller (stmpe-ts)
+  sed -i 's/^TOUCH_DEVICE="ADS7846|\[Tt]ouch"$/TOUCH_DEVICE="ADS7846|stmpe|[Tt]ouch"/' /etc/layer1-kiosk.conf
 fi
 sed "s/__KIOSK_USER__/$KUSER/" "$FILES/layer1-kiosk.service" > /etc/systemd/system/layer1-kiosk.service
 

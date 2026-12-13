@@ -55,6 +55,16 @@ L1="$(~/oprint/bin/python -c "import importlib.util as u; print(u.find_spec('oct
               </td>
             </tr>
             <tr>
+              <td>Adafruit PiTFT 3.5&Prime; resistive (HX8357D with STMPE610 touch)</td>
+              <td>
+                <code>pitft35r</code>
+              </td>
+              <td>
+                Uses the driver built into Raspberry Pi OS. You don&rsquo;t need Adafruit&rsquo;s
+                installer, see <a href="#pitft">below</a>.
+              </td>
+            </tr>
+            <tr>
               <td>HDMI screens (5&Prime;, 7&Prime;, any size)</td>
               <td>
                 <code>none</code>
@@ -81,6 +91,7 @@ L1="$(~/oprint/bin/python -c "import importlib.util as u; print(u.find_spec('oct
 sudo bash "$L1/install.sh"                    # 3.5" ILI9486 screen, landscape
 sudo bash "$L1/install.sh" piscreen 270       # the same, upside down
 sudo bash "$L1/install.sh" waveshare35a       # Waveshare's own driver
+sudo bash "$L1/install.sh" pitft35r           # Adafruit PiTFT 3.5" resistive
 sudo bash "$L1/install.sh" none               # HDMI, or a driver you set up yourself
 `}</Code>
       <p>
@@ -114,6 +125,29 @@ sudo reboot
       <p>
         This driver needs the older framebuffer mode, so the installer also comments out the{" "}
         <code>vc4-kms-v3d</code> line in the boot config. Undoing it puts that line back.
+      </p>
+
+      <h2 id="pitft">Adafruit PiTFT 3.5&Prime;</h2>
+      <p>
+        The resistive PiTFT 3.5&Prime; uses an overlay that comes with Raspberry Pi OS, so
+        there&rsquo;s nothing to download and no need for Adafruit&rsquo;s installer:
+      </p>
+      <Code>{`
+sudo bash "$L1/install.sh" pitft35r          # landscape; add 270 for upside down
+sudo reboot
+`}</Code>
+      <p>
+        Its touch controller doesn&rsquo;t turn with the display, so the installer also saves a
+        touch matrix that matches the rotation. It does this only if no touch matrix is saved
+        yet, so it never replaces a calibration. If touch is still off after the reboot, run{" "}
+        <a href="#touch">the calibration</a>.
+      </p>
+      <p>
+        Already ran Adafruit&rsquo;s installer? Layer1&rsquo;s installer turns off its overlay
+        line in the boot config. If you added a touch fix to{" "}
+        <code>/etc/X11/xorg.conf.d/</code> by hand (e.g. <code>99-calibration.conf</code>), delete
+        it and use <code>layer1-kiosk calibrate</code> instead, so there&rsquo;s only one touch
+        setting.
       </p>
 
       <h2 id="undo">Undo the screen driver</h2>
@@ -209,7 +243,7 @@ sudo layer1-kiosk uninstall         # remove the kiosk
                 <code>TOUCH_DEVICE</code>
               </td>
               <td>
-                <code>ADS7846|[Tt]ouch</code>
+                <code>ADS7846|stmpe|[Tt]ouch</code>
               </td>
               <td>
                 Which input devices get the touch matrix: a pattern matched against the names{" "}

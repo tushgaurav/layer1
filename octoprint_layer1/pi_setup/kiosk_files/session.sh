@@ -14,7 +14,7 @@ xset s off -dpms s noblank 2>/dev/null || true
 if [[ -n "${TOUCH_MATRIX:-}" ]]; then
   while read -r id; do
     name="$(xinput list --name-only "$id" 2>/dev/null)" || continue
-    [[ "$name" =~ ${TOUCH_DEVICE:-ADS7846|[Tt]ouch} ]] || continue
+    [[ "$name" =~ ${TOUCH_DEVICE:-ADS7846|stmpe|[Tt]ouch} ]] || continue
     # shellcheck disable=SC2086  # the 9 numbers must split into 9 arguments
     if xinput set-prop "$id" "Coordinate Transformation Matrix" $TOUCH_MATRIX 2>/dev/null; then
       echo "layer1-kiosk: touch matrix applied to '$name'"
