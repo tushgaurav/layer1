@@ -28,11 +28,11 @@ export function openDisplay(ctx) {
       // The kiosk is full screen already. iPhone Safari can't do it for a page: say how instead.
       if (!ctx.kiosk && canFullscreen()) sheet.head.insertAdjacentHTML('beforeend', '<button class="chipbtn" data-a="fullscreen"></button>');
       else if (!ctx.kiosk && isIOS() && !isStandalone()) sheet.head.insertAdjacentHTML('beforeend', '<span class="note">Full screen: Share → Add to Home Screen</span>');
+      body.classList.add('display-settings');
       body.innerHTML = `
         <div class="section"><div class="label">Theme</div>
           <div class="display-pick">
             ${OPTIONS.map((o) => `<button class="seg" data-pick="${o.id}">${icon(o.icon)}${o.name}</button>`).join('')}
-            <button class="btn" data-layout>${icon('grid')}Customize Home</button>
           </div>
         </div>
         <div class="section"><div class="label">Brightness <em>dims the picture · the backlight stays on</em></div>
@@ -40,7 +40,8 @@ export function openDisplay(ctx) {
         </div>
         <div class="section"><div class="label">Screen sleep <em>goes dark after no touches · tap to wake</em></div>
           <div class="grid-auto">${SLEEP.map((m) => `<button class="seg" data-sleep="${m}">${m ? `${m} min` : 'Never'}</button>`).join('')}</div>
-        </div>`;
+        </div>
+        <button class="btn" data-layout>${icon('grid')}Customize Home${icon('right')}</button>`;
       const brightness = () => {
         const v = storedBrightness();
         return v != null ? v : +(ctx.cfg.ui.brightness || 100);

@@ -545,9 +545,18 @@ body.portrait #stage { visibility: hidden; }
 .kvlist .kv + .kv { border-top: 1px solid var(--hair); }
 
 /* Display and the Home layout editor */
-.display-pick { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
+.display-settings { display: flex; flex-direction: column; }
+.display-settings > .btn { margin-top: auto; justify-content: flex-start; }
+.display-settings > .btn svg:last-child { margin-left: auto; color: var(--text-2); }
+.display-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .display-pick .seg { height: 46px; gap: 6px; }
 .display-pick svg, .home-editor svg, .stat-options svg { width: 18px; height: 18px; }
+@container app (max-height: 372px) {
+  .display-settings .section { margin-bottom: 6px; }
+  .display-settings .label { margin-bottom: 2px; }
+  .display-settings .seg { height: 39px; }
+  .display-settings > .btn { height: 42px; }
+}
 .home-editor { height: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) 46px; gap: 12px 10px; }
 .home-editor.panel-right .panel-pick { order: 1; }
 .home-editor .row-actions { grid-column: 1 / -1; order: 2; }
