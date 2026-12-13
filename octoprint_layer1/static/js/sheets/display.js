@@ -35,10 +35,10 @@ export function openDisplay(ctx) {
             ${OPTIONS.map((o) => `<button class="seg" data-pick="${o.id}">${icon(o.icon)}${o.name}</button>`).join('')}
           </div>
         </div>
-        <div class="section"><div class="label">Brightness <em>dims the picture · the backlight stays on</em></div>
+        <div class="section"><div class="label">Brightness</div>
           <div class="grid-auto">${BRIGHTNESS.map((p) => `<button class="seg" data-bright="${p}">${p}%</button>`).join('')}</div>
         </div>
-        <div class="section"><div class="label">Screen sleep <em>goes dark after no touches · tap to wake</em></div>
+        <div class="section"><div class="label">Screen sleep</div>
           <div class="grid-auto">${SLEEP.map((m) => `<button class="seg" data-sleep="${m}">${m ? `${m} min` : 'Never'}</button>`).join('')}</div>
         </div>
         <button class="btn" data-layout>${icon('grid')}Customize Home${icon('right')}</button>`;
