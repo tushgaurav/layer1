@@ -3,7 +3,7 @@
 
 import { homeLayout } from './home-layout.js';
 
-export const UI_VERSION = '0.2.1';
+export const UI_VERSION = '0.2.2';
 
 const KEY = 'layer1.apiKey';
 
