@@ -33,8 +33,8 @@
 * **`tools/deploy.ps1`** – copies the plugin to the Pi from Windows and installs it with
   `tools/install-plugin.sh`; `-Kiosk` also installs the kiosk.
 
-The look: Geist for text, Geist Mono for live readings, [Lucide](https://lucide.dev)
-icons. All are bundled in the plugin, so the Pi needs no internet. To add an icon, see
+Graphite uses Geist for text and Geist Mono for live readings. All theme fonts and
+[Lucide](https://lucide.dev) icons are bundled in the plugin, so the Pi needs no internet. To add an icon, see
 [Development](../README.md#development) in the main README.
 
 ## Try it on your PC (no printer needed)
@@ -47,7 +47,8 @@ Open <http://localhost:8765/index.html?demo=printing>. Other scenarios:
 `?demo`, `?demo=paused`, `?demo=finished`, `?demo=heating`, `?demo=offline`,
 `?demo=error`. Jump to a screen with `&page=files|heat|move|more|calibrate`, open a
 page with `&sheet=temps|history|maintenance|lock|locked|finished|asleep` (and the others listed at
-the top of `app.js`), and add `&theme=light` for the light theme.
+the top of `app.js`). Try `&themeName=blueprint&theme=light` to open Blueprint in light mode.
+More → Display lets you pick a theme and mode. Each saved choice overrides its URL option.
 Resize the window to see the layout adapt; at 480×320 it is exactly what the 3.5" screen shows.
 
 ## Develop on a Pi

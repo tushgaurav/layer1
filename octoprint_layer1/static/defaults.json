@@ -111,6 +111,7 @@
     "rotate90": false
   },
   "ui": {
+    "themeName": "graphite",
     "theme": "dark",
     "clock24": false,
     "socketThrottle": 2,

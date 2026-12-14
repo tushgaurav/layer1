@@ -140,6 +140,11 @@ export function numberPad({ title, value = 0, min = 0, max = 300, unit = '°', h
   });
 }
 
+// Sheets cover the content area, but leave the rail and status bar usable.
+function topPage() {
+  return sheets.at(-1)?.el || document.getElementById('screens');
+}
+
 /** A full-content page over the current screen. render(body, sheet) may return a cleanup fn. */
 export function openSheet({ title, render, onClose }) {
   const el = document.createElement('div');
@@ -156,11 +161,13 @@ export function openSheet({ title, render, onClose }) {
       el.remove();
       const i = sheets.indexOf(sheet);
       if (i >= 0) sheets.splice(i, 1);
+      topPage().inert = false;
       if (cleanup) cleanup();
       if (onClose) onClose();
     },
   };
   el.querySelector('[data-close]').addEventListener('click', () => sheet.close());
+  topPage().inert = true;
   sheets.push(sheet);
   cleanup = render(sheet.body, sheet) || null;
   return sheet;

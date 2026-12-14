@@ -92,9 +92,12 @@ export default function Using() {
           unpair.
         </li>
         <li>
-          <strong>Display:</strong> dark or light theme, brightness, screen sleep, and touch
-          calibration. In a phone or tablet browser, <strong>Full Screen</strong> hides the address
-          bar; on an iPhone, add Layer1 to the Home Screen instead and open it from there.
+          In <strong>Display</strong>, tap the current theme to preview all six. Choose{" "}
+          <strong>Dark</strong> or <strong>Light</strong> to see every preview in that mode.
+          Each tap applies immediately. This screen remembers the theme and mode separately.
+          Display also has brightness, screen sleep and touch calibration. In a phone or tablet
+          browser, <strong>Full Screen</strong> hides the address bar. On an iPhone, add Layer1
+          to the Home Screen instead and open it from there.
         </li>
         <li>
           <strong>Lock:</strong> shows the print big enough to read across the room. Hold to unlock.

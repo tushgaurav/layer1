@@ -1,0 +1,231 @@
+/* Graphite and the shared tokens live in app.css. Each theme applies to both the
+   root and its sample in Display. Only the selected theme styles real controls.
+   Static patterns: the kiosk redraws in software on a small SPI screen. */
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(../fonts/BarlowCondensed-Bold.woff2) format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-display: swap; src: url(../fonts/Nunito-Variable.woff2) format("woff2"); }
+@font-face { font-family: "Jersey 10"; font-weight: 400; size-adjust: 120%; font-display: swap; src: url(../fonts/Jersey10-Regular.woff2) format("woff2"); }
+
+/* Derive the secondary surfaces locally. The G-code renderer needs literal
+   six-digit hex body colours, and a distinct current layer on the build plate. */
+:where([data-theme-name]:not([data-theme-name="graphite"])) {
+  --rail-active-fill: var(--signal);
+  --rail-active-fg: var(--signal-ink);
+  --rail-active-press: var(--signal-press);
+  --stack-fill: var(--signal);
+  --stack-cur: var(--text);
+  --signal-fg: var(--signal);
+  --media-bg: var(--frame);
+  --well: var(--canvas);
+  --modal-bg: var(--surface);
+  --toast-bg: var(--text);
+  --toast-fg: var(--canvas);
+  --toast-sub: var(--surface-3);
+  --m3d-plate: var(--surface-2);
+  --m3d-halo: var(--canvas);
+  --m3d-layer: var(--stack-fill);
+  --chart-grid: var(--hair);
+}
+:root:not([data-theme-name="graphite"]) :is(.modal, .toast) { border-radius: var(--r-lg); }
+/* Only Geist Mono needs the negative space on either side of the clock colon. */
+:root:not([data-theme-name="graphite"], [data-theme-name="blueprint"]) .ls-hero i { margin: 0; }
+/* Keep the hot, cooling and stop colours readable on the brighter tinted surfaces. */
+:where([data-theme="dark"], [data-theme="dark"] .theme-preview):not([data-theme-name="graphite"]) {
+  --heat: #ffae6b; --cool: #91d5ff; --danger: #ff8e84; --danger-fg: #ffa59e;
+}
+
+/* Blueprint: cyan drafting ink, ruled paper, a ruler down the side of the print. */
+[data-theme-name="blueprint"] {
+  --frame: #071e41; --canvas: #0b2b58; --surface: #103766; --surface-2: #174476; --surface-3: #285887;
+  --text: #f3fbff; --text-2: #c1e3ff; --text-3: #a0c5e7; --hair: #3e6896;
+  --signal: #70e3ff; --signal-ink: #05234b; --signal-press: #b9f5ff;
+  --signal-dim: #164f7d; --signal-line: #60cde9;
+  --danger-dim: #502f4a;
+  --m3d-body: #91c2ef;
+  --grid: rgba(139, 208, 255, .085);
+  --pattern: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 16px 16px,
+             linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 16px 16px;
+  --edge: inset 0 0 0 1px var(--hair);
+  --r-lg: 5px; --r: 3px; --r-sm: 2px;
+  --digit-spacing: -.045em; --digit-weight: 500;
+}
+:where([data-theme="light"], [data-theme="light"] .theme-preview)[data-theme-name="blueprint"] {
+  --frame: #c9ddf5; --canvas: #eaf4ff; --surface: #fbfdff; --surface-2: #dfedff; --surface-3: #b6d1f2;
+  --text: #072c62; --text-2: #184980; --text-3: #345e90; --hair: #99bbdf;
+  --signal: #1454c4; --signal-ink: #ffffff; --signal-press: #083a95;
+  --signal-dim: #d5e7ff; --signal-line: #2566cd; --danger-dim: #ffe3e5;
+  --m3d-body: #7298cc;
+  --grid: rgba(28, 99, 173, .085);
+}
+:root[data-theme-name="blueprint"] :is(.label, .qh, .sheet-head h2, .files-head .title, .tile b, .info .title, .hcard .head) {
+  font-family: var(--mono); letter-spacing: -.035em;
+}
+:root[data-theme-name="blueprint"] :is(.label, .qh) { letter-spacing: .035em; }
+:root[data-theme-name="blueprint"] :is(.hcard .badge, .media .chip, .media .expand) { border-radius: var(--r-sm); }
+:root[data-theme-name="blueprint"] #rail button.active::before { box-shadow: inset 0 0 0 2px var(--frame); outline: 1px solid var(--signal); }
+:root[data-theme-name="blueprint"] .stack {
+  background: repeating-linear-gradient(to top, var(--text-3) 0 1px, transparent 1px 30px);
+}
+:root[data-theme-name="blueprint"] .stack::before, :root[data-theme-name="blueprint"] .stack .fill { left: 3px; }
+:root[data-theme-name="blueprint"] .home.is-job .info > .label {
+  display: flex; align-items: center; gap: 6px;
+}
+:root[data-theme-name="blueprint"] .info > .label::after {
+  content: ""; flex: 1; height: 5px; border-inline: 1px solid;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; opacity: .65;
+}
+
+/* Foundry: cast housings, orange key caps and condensed machine lettering. */
+[data-theme-name="foundry"] {
+  --frame: #181918; --canvas: #272825; --surface: #373833; --surface-2: #464842; --surface-3: #5b5c55;
+  --text: #fff9ec; --text-2: #e0dcd2; --text-3: #c7c5b8; --hair: #595a52;
+  --signal: #ff9147; --signal-ink: #241409; --signal-press: #ffb677;
+  --signal-dim: #59351f; --signal-line: #ed843c;
+  --heat: #ffc16b; --warn: #ffdb76; --danger-dim: #522c26;
+  --m3d-body: #ded2be;
+  --r-lg: 9px; --r: 7px; --r-sm: 5px;
+  --readout: "Barlow Condensed", var(--sans);
+  --digit-weight: 700; --digit-spacing: -.025em; --digit-color: var(--signal-fg);
+  --rim: #11120f;
+  --edge: inset 0 1px 0 rgba(255, 255, 240, .18), inset 0 -2px 0 rgba(0, 0, 0, .22), 0 1px 0 var(--rim);
+}
+:where([data-theme="light"], [data-theme="light"] .theme-preview)[data-theme-name="foundry"] {
+  --frame: #c7c5bc; --canvas: #e2e0d6; --surface: #fcfaf3; --surface-2: #deddd4; --surface-3: #b5b3a8;
+  --text: #21221f; --text-2: #45453e; --text-3: #51514c; --hair: #b6b5a9;
+  --signal: #ff792c; --signal-ink: #241409; --signal-press: #f56816;
+  --signal-fg: #9b3900; --signal-dim: #ffdcc3; --signal-line: #be4d07;
+  --stack-fill: #cc4a00; --heat: #952f00; --warn: #764600; --danger-dim: #ffdcd3;
+  --m3d-body: #a69e8c; --rim: #9b9a91;
+  --edge: inset 0 1px 0 #ffffff, inset 0 -2px 0 rgba(48, 41, 23, .15), 0 1px 0 var(--rim);
+}
+:root[data-theme-name="foundry"] :is(.sheet-head h2, .files-head .title, .tile b, .info .title, .hcard .head .name) {
+  font-family: var(--readout); font-weight: 700; letter-spacing: .005em;
+}
+:root[data-theme-name="foundry"] :is(.tile b, .hcard .head .name) { font-size: 18px; }
+:root[data-theme-name="foundry"] :is(.sheet-head h2, .files-head .title) { font-size: 21px; }
+:root[data-theme-name="foundry"] :is(.btn, .seg, .chipbtn, .preset, .jog) { font-weight: 650; }
+:root[data-theme-name="foundry"] #rail button.active::before,
+:root[data-theme-name="foundry"] :is(.hcard .ctl .btn, .modal .btn:not(.ghost)) { box-shadow: var(--edge); }
+:root[data-theme-name="foundry"] button:is(.btn, .seg, .jog, .tile, .preset):active { box-shadow: inset 0 2px 3px rgba(0, 0, 0, .24); }
+:root[data-theme-name="foundry"] :is(.info > .label, .ls-text > .label)::before {
+  content: ""; display: inline-block; width: 24px; height: 9px; margin-right: 6px;
+  background: repeating-linear-gradient(-60deg, currentColor 0 3px, transparent 3px 5px);
+}
+:root[data-theme-name="foundry"] .stack .fill {
+  background: repeating-linear-gradient(-55deg, var(--tone, var(--stack-fill)) 0 5px, transparent 5px 8px);
+}
+:root[data-theme-name="foundry"] .tile .ti { border-radius: 50%; background: var(--canvas); box-shadow: inset 0 1px 2px var(--rim); }
+
+/* Bloom: pill keys, berry and petal colours, round numerals, a dotted layer gauge. */
+[data-theme-name="bloom"] {
+  --frame: #28172e; --canvas: #39213e; --surface: #4c2e50; --surface-2: #603c60; --surface-3: #7b5074;
+  --text: #fff5fb; --text-2: #f8d8ec; --text-3: #e0b9d6; --hair: #795272;
+  --signal: #ffadd5; --signal-ink: #42162c; --signal-press: #ffd0e9;
+  --signal-dim: #67365a; --signal-line: #f293c4; --danger-dim: #5a2739;
+  --m3d-body: #efc4f3;
+  --petal: rgba(243, 133, 174, .13);
+  --pattern: radial-gradient(ellipse at 96% 5%, var(--petal), transparent 55%),
+             radial-gradient(ellipse at 2% 100%, var(--petal), transparent 60%);
+  --edge: inset 0 1px 0 rgba(255, 212, 242, .12), 0 2px 4px rgba(45, 4, 32, .12);
+  --r-lg: 22px; --r: 17px; --r-sm: 15px;
+  --sans: "Nunito", "Geist", sans-serif; --readout: var(--sans);
+  --digit-weight: 900; --digit-spacing: -.05em;
+}
+:where([data-theme="light"], [data-theme="light"] .theme-preview)[data-theme-name="bloom"] {
+  --frame: #f5d2e4; --canvas: #fff3f7; --surface: #ffffff; --surface-2: #f9e5f0; --surface-3: #ebc4da;
+  --text: #421f3b; --text-2: #67405e; --text-3: #794f71; --hair: #eacada;
+  --signal: #b6256c; --signal-ink: #ffffff; --signal-press: #8c124e;
+  --signal-dim: #ffd9e9; --signal-line: #cd5995; --signal-fg: #9a1556; --danger-dim: #ffe0e2;
+  --m3d-body: #c68cb9;
+  --petal: rgba(245, 128, 181, .17);
+  --edge: inset 0 0 0 1px rgba(153, 52, 109, .12), 0 2px 5px rgba(126, 34, 85, .08);
+}
+:root[data-theme-name="bloom"] :is(.label, .qh, .qface-label) { text-transform: none; letter-spacing: .01em; font-weight: 800; }
+:root[data-theme-name="bloom"] :is(.label, .qh) { font-size: 12px; }
+:root[data-theme-name="bloom"] :is(.btn, .seg, .chipbtn, .tile b, .caption .t, .sheet-head h2) { font-weight: 800; }
+:root[data-theme-name="bloom"] #rail button::before,
+:root[data-theme-name="bloom"] :is(.btn, .seg, .chipbtn, .tile .ti, .icon-btn) { border-radius: 99px; }
+:root[data-theme-name="bloom"] .more .tile { align-items: center; }
+:root[data-theme-name="bloom"] .tile .ti { background: var(--signal-dim); }
+:root[data-theme-name="bloom"] .more .tile:nth-child(3n + 2) .ti { color: var(--cool); background: var(--cool-dim); }
+:root[data-theme-name="bloom"] .more .tile:nth-child(3n) .ti { color: var(--heat); background: var(--heat-dim); }
+:root[data-theme-name="bloom"] .stack::before, :root[data-theme-name="bloom"] .stack .fill {
+  background: radial-gradient(circle at 50% 2px, currentColor 2px, transparent 2.5px) center bottom / 8px 6px;
+}
+:root[data-theme-name="bloom"] .stack { color: var(--surface-3); }
+:root[data-theme-name="bloom"] .stack .fill { color: var(--tone, var(--stack-fill)); }
+:root[data-theme-name="bloom"] .stack .cur { border-radius: 4px; }
+
+/* Tide: fine type on sea glass. The bands are static, like depth contours on a chart. */
+[data-theme-name="tide"] {
+  --frame: #061f2b; --canvas: #0a3240; --surface: #104651; --surface-2: #195760; --surface-3: #2b6670;
+  --text: #ecfffc; --text-2: #c0e8e7; --text-3: #a4d6d5; --hair: #38717a;
+  --signal: #69efce; --signal-ink: #03342f; --signal-press: #b9ffec;
+  --signal-dim: #104f52; --signal-line: #44b6aa; --danger-dim: #4f2b36;
+  --m3d-body: #afd7dc;
+  --water: rgba(13, 170, 160, .15);
+  --pattern: radial-gradient(ellipse 90% 90% at 95% 120%, var(--water) 65%, transparent 65.5%),
+             radial-gradient(ellipse 100% 90% at 5% 115%, var(--water) 63%, transparent 63.5%),
+             linear-gradient(125deg, var(--water), transparent 62%);
+  --edge: inset 0 0 0 1px rgba(161, 255, 240, .13);
+  --r-lg: 20px; --r: 14px; --r-sm: 10px;
+  --readout: var(--sans); --digit-spacing: -.06em; --digit-weight: 400;
+}
+:where([data-theme="light"], [data-theme="light"] .theme-preview)[data-theme-name="tide"] {
+  --frame: #bce5e5; --canvas: #e6faf7; --surface: #faffff; --surface-2: #d5f2f0; --surface-3: #a7dcd8;
+  --text: #043444; --text-2: #174f5a; --text-3: #33626b; --hair: #aed7d5;
+  --signal: #007268; --signal-ink: #ffffff; --signal-press: #004e50;
+  --signal-fg: #005e58; --signal-dim: #bbefe5; --signal-line: #288f86; --danger-dim: #ffe3e1;
+  --m3d-body: #6faaa9;
+  --water: rgba(14, 179, 167, .10);
+  --edge: inset 0 0 0 1px rgba(24, 117, 127, .14), 0 3px 6px rgba(16, 94, 97, .06);
+}
+:root[data-theme-name="tide"] :is(.sheet-head h2, .files-head .title, .info .title) { letter-spacing: -.045em; font-weight: 500; }
+:root[data-theme-name="tide"] :is(.label, .qh) { text-transform: none; font-weight: 600; letter-spacing: .01em; }
+:root[data-theme-name="tide"] #rail button.active::before { border-radius: 99px; inset-inline: 8px; }
+:root[data-theme-name="tide"] .more .tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 7px; padding: 0 8px; }
+:root[data-theme-name="tide"] .more .tile b { font-size: clamp(13px, 2.6cqw, 18px); font-weight: 550; }
+:root[data-theme-name="tide"] .more .tile .ti { width: 24px; height: 32px; background: none; }
+:root[data-theme-name="tide"] .tile .badge { top: 4px; right: 6px; }
+:root[data-theme-name="tide"] .stack::before, :root[data-theme-name="tide"] .stack .fill {
+  inset-inline: 1px; border-radius: 4px; background: var(--surface-3);
+}
+:root[data-theme-name="tide"] .stack .fill { background: linear-gradient(var(--stack-fill), var(--cool)); }
+:root[data-theme-name="tide"] .stack[data-tone="warn"] .fill { background: var(--warn); }
+:root[data-theme-name="tide"] .stack .cur { border-radius: 3px; }
+
+/* Arcade: a pixel counter and raised, outlined keys against a dot matrix.
+   Small text and changing telemetry keep their normal sans/mono faces. */
+[data-theme-name="arcade"] {
+  --frame: #180f36; --canvas: #281952; --surface: #403078; --surface-2: #513e91; --surface-3: #6952a3;
+  --text: #fffaff; --text-2: #e4dcff; --text-3: #d0c3f8; --hair: #856dc8;
+  --signal: #ffdf55; --signal-ink: #241446; --signal-press: #fff295;
+  --signal-dim: #493466; --signal-line: #ffe066; --danger-dim: #5d2646;
+  --m3d-body: #cbacff;
+  --dot: #403064; --outline: #927be0; --offset: #100923;
+  --edge: inset 0 0 0 2px var(--outline), 2px 2px 0 var(--offset);
+  --pattern: radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 10px 10px;
+  --r-lg: 4px; --r: 2px; --r-sm: 2px;
+  --readout: "Jersey 10", var(--mono); --digit-weight: 400; --digit-spacing: 0;
+  --digit-color: var(--signal-fg);
+}
+:where([data-theme="light"], [data-theme="light"] .theme-preview)[data-theme-name="arcade"] {
+  --frame: #c6b7f3; --canvas: #eee9ff; --surface: #fffdf9; --surface-2: #e1d8ff; --surface-3: #c6b7ee;
+  --text: #25143f; --text-2: #493567; --text-3: #58417c; --hair: #aa96d7;
+  --signal: #ffdb43; --signal-ink: #281542; --signal-press: #ffc62f;
+  --signal-fg: #5924ab; --signal-dim: #ffed97; --signal-line: #562d86;
+  --stack-fill: #7435dd; --m3d-body: #ad93ed;
+  --dot: #dcd2fa; --outline: #473073; --offset: #473073; --danger-dim: #ffe1e5;
+}
+:root[data-theme-name="arcade"] :is(.info .pct b, .hcard .actual b, .ls-hero b) { text-shadow: 3px 3px 0 var(--surface-3); }
+:root[data-theme-name="arcade"] :is(.sheet-head h2, .files-head .title, .info .title, .modal h3) {
+  font: 400 24px/1 var(--readout); letter-spacing: 0;
+}
+:root[data-theme-name="arcade"] :is(.btn, .seg, .tile b, .chipbtn) { font-weight: 700; }
+:root[data-theme-name="arcade"] :is(.tile .ti, .hcard .badge, .pill i, .media .chip, .media .expand, .ls-bar, .ls-bar i) { border-radius: 0; }
+:root[data-theme-name="arcade"] #rail button.active::before,
+:root[data-theme-name="arcade"] :is(.btn.primary, .seg.active) {
+  background: var(--signal); color: var(--signal-ink); box-shadow: inset 0 -3px 0 #e69827, 2px 2px 0 var(--offset);
+}
+:root[data-theme-name="arcade"] .seg.active small { color: var(--signal-ink); }
+:root[data-theme-name="arcade"] button:is(.btn, .seg, .jog, .tile, .preset):active { box-shadow: inset 0 0 0 2px var(--outline); transform: translate(1px, 1px); }
+:root[data-theme-name="arcade"] .stack .fill { background: repeating-linear-gradient(to top, var(--tone, var(--stack-fill)) 0 5px, transparent 5px 6px); }

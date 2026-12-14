@@ -152,9 +152,14 @@ const GROUPS: { id: string; title: string; rows: Row[] }[] = [
     title: "Screen Defaults",
     rows: [
       {
+        key: "ui.themeName",
+        def: "graphite",
+        text: "Choose graphite, blueprint, foundry, bloom, tide or arcade. Preview them in More → Display.",
+      },
+      {
         key: "ui.theme",
         def: "dark",
-        text: "dark or light. Light is easier to read on cheap panels with greyish blacks.",
+        text: "Choose dark or light for any theme. Try light on panels with greyish blacks.",
       },
       { key: "ui.clock24", def: "false", text: "24-hour clock." },
       {
