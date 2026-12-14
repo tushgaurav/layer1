@@ -19,29 +19,34 @@ export function forgetKey() {
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
 }
 
-// Theme: 'dark' or 'light'. The choice made on the screen is remembered per device and
-// wins over the config default. index.html applies it before first paint (no flash).
-const THEME_KEY = 'layer1.theme';
-const THEMES = ['dark', 'light'];
+// Keep the existing 'theme' key for light/dark so upgrading preserves each screen's
+// choice. A change to one setting should never pin the other to today's default.
+export const THEMES = {
+  graphite: 'Graphite', blueprint: 'Blueprint', foundry: 'Foundry',
+  bloom: 'Bloom', tide: 'Tide', arcade: 'Arcade',
+};
 
-export function storedTheme() {
-  try {
-    const t = localStorage.getItem(THEME_KEY);
-    return THEMES.includes(t) ? t : null;
-  } catch { return null; }
+export function applyThemeDefaults(ui, query, hash) {
+  function choice(key, valid, fallback) {
+    let saved;
+    try { saved = localStorage.getItem('layer1.' + key); } catch { /* storage blocked */ }
+    return [saved, query.get(key), hash.get(key), ui[key]].find((v) => typeof v === 'string' && valid.includes(v)) || fallback;
+  }
+  const root = document.documentElement.dataset;
+  root.theme = choice('theme', ['light', 'dark'], 'dark');
+  root.themeName = choice('themeName', Object.keys(THEMES), 'graphite');
 }
 
-export function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+export function setThemeMode(mode) {
+  if (mode !== 'dark' && mode !== 'light') return;
+  document.documentElement.dataset.theme = mode;
+  try { localStorage.setItem('layer1.theme', mode); } catch { /* this page load only */ }
 }
 
-export function currentTheme() {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-}
-
-export function setTheme(theme) {
-  try { localStorage.setItem(THEME_KEY, theme); } catch { /* not remembered, still applied */ }
-  applyTheme(theme);
+export function setThemeName(name) {
+  if (!Object.hasOwn(THEMES, name)) return;
+  document.documentElement.dataset.themeName = name;
+  try { localStorage.setItem('layer1.themeName', name); } catch { /* this page load only */ }
 }
 
 // Older screens only saved the Live/3D chip choice.

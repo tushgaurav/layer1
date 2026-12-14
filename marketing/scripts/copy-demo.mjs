@@ -19,4 +19,5 @@ try {
 
 await rm(dest, { recursive: true, force: true });
 await cp(src, dest, { recursive: true });
+await cp(path.resolve(here, "../../docs/layer1-themes.png"), path.resolve(here, "../public/layer1-themes.png"));
 console.log("copy-demo: touch UI copied to public/demo");

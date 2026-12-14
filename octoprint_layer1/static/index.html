@@ -12,14 +12,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <title>Layer1 Touch UI</title>
   <script>
-    // Theme before first paint: the screen's saved choice, else ?theme= / #theme= (app.js
-    // then falls back to the config default). Keep in step with session.js.
+    // First paint only. session.js validates both choices against the available
+    // themes once the printer defaults load, even when inline scripts are blocked.
     try {
-      var t = localStorage.getItem('layer1.theme')
-        || new URLSearchParams(location.search).get('theme')
-        || new URLSearchParams(location.hash.slice(1)).get('theme');
-      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-    } catch (e) { /* storage blocked: app.js still applies the default */ }
+      const query = new URLSearchParams(location.search);
+      const hash = new URLSearchParams(location.hash.slice(1));
+      for (const key of ['theme', 'themeName']) {
+        const value = localStorage.getItem('layer1.' + key) || query.get(key) || hash.get(key);
+        if (value) document.documentElement.dataset[key] = value;
+      }
+    } catch (e) { /* storage blocked */ }
     // Brightness too, so a dimmed screen doesn't flash full bright on reload (session.js).
     try {
       var b = +localStorage.getItem('layer1.brightness');
@@ -32,6 +34,7 @@
   <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/themes.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>

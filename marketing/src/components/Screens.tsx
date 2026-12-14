@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import home from "@/assets/screens/home.png";
+import { ArrowUpRight } from "./icons";
 
 // The touch UI, copied into public/demo by scripts/copy-demo.mjs, running its simulated printer.
 const DEMO_SRC = "/demo/index.html?demo=printing";
@@ -113,6 +115,10 @@ export function Screens() {
           <p className="section-lede">
             Five screens, each one tap from the rail, readable from across the room.
           </p>
+          <Link className="text-link screens__themes" href="/docs/themes">
+            <span>Compare All Six Themes</span>
+            <ArrowUpRight size={18} />
+          </Link>
         </div>
 
         <div className="screens__stage">

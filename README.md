@@ -22,7 +22,9 @@ tablet, or a phone turned sideways.
 </p>
 <p align="center">
   <img src="docs/screen-move.jpg" width="235">&nbsp;
-  <img src="docs/screen-more.jpg" width="235">
+  <img src="docs/screen-more.jpg" width="235"><br>
+  <img src="docs/themes-dark.png" alt="Theme previews in dark mode" width="235">&nbsp;
+  <img src="docs/themes-light.png" alt="Theme previews in light mode" width="235">
 </p>
 
 ## Features
@@ -45,7 +47,9 @@ tablet, or a phone turned sideways.
 - **Screen sleep:** goes dark after 2–30 minutes without a touch; a tap wakes it, and so does a print finishing, failing, or pausing
 - **Network page:** tap the Wi-Fi icon for Wi-Fi (name, signal bars) or Ethernet (link speed) details and the IP, plus QR codes that open OctoPrint and Layer1 on your phone
 - **Full screen on phones:** More → Display → Full Screen hides the browser's address bar (on an iPhone, add Layer1 to the Home Screen instead)
-- **Dark and light themes** optimized for small SPI panels
+- **Six themes** in More → Display. Tap the current theme to try Graphite, Blueprint,
+  Foundry, Bloom, Tide or Arcade. Each has a light and dark mode. The screen remembers
+  your theme and mode separately.
 - **Fully offline:** fonts, icons, and assets are all bundled
 
 ## Quick start
@@ -106,4 +110,8 @@ marketing/             The website and user docs (layer1.nodebench.com)
 Layer1 is licensed under the [GNU Affero General Public License v3.0](LICENSE) or later,
 the same license as OctoPrint.
 
-Geist fonts: [SIL OFL 1.1](octoprint_layer1/static/fonts/LICENSE-geist.txt) · Lucide icons: [ISC](octoprint_layer1/static/js/icons.LICENSE.txt)
+Fonts under SIL OFL 1.1 include [Geist](octoprint_layer1/static/fonts/LICENSE-geist.txt),
+[Barlow Condensed](octoprint_layer1/static/fonts/LICENSE-barlow-condensed.txt),
+[Nunito](octoprint_layer1/static/fonts/LICENSE-nunito.txt) and
+[Jersey 10](octoprint_layer1/static/fonts/LICENSE-jersey-10.txt).
+Lucide icons use the [ISC license](octoprint_layer1/static/js/icons.LICENSE.txt).

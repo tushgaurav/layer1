@@ -9,7 +9,7 @@
 //                                                           lock = the Lock Screen settings, locked = lock the screen)
 //   ?sheet=finished|asleep|shutdown                         demo only: the print-finished card, a sleeping screen,
 //                                                           the After Print shutdown countdown
-//   ?theme=light|dark  or  #theme=…                         default theme (a choice saved on the screen wins)
+//   ?theme=light|dark&themeName=blueprint (or #…)           mode and theme (saved choices win independently)
 //   #key=…&tm=…&host=…&kiosk=1                              passed in by the kiosk launcher
 //   #desktop=1                                              a desktop is underneath: System offers "Exit to Desktop"
 
@@ -24,7 +24,7 @@ import { initUI, toast, closeSheets, setScale } from './ui.js';
 import { setHostModel } from './host.js';
 
 const NET_POLL_MS = 30000; // the status bar's Wi-Fi icon; the Network page polls faster while open
-import { loadKey, saveKey, forgetKey, storedHomeLayout, storedTheme, applyTheme, storedBrightness, applyBrightness } from './session.js';
+import { loadKey, saveKey, forgetKey, storedHomeLayout, applyThemeDefaults, storedBrightness, applyBrightness } from './session.js';
 import home from './screens/home.js';
 import files from './screens/files.js';
 import heat from './screens/heat.js';
@@ -255,8 +255,7 @@ async function boot() {
   const cfg = await loadConfig(!!demo);
   if (demo) cfg.webcam = { ...cfg.webcam, enabled: true, snapshot: DEMO_CAMERA, stream: DEMO_CAMERA };
   setClock24(cfg.ui.clock24);
-  // Theme: choice saved on this screen > ?theme= / #theme= > config default.
-  applyTheme(storedTheme() || query.get('theme') || hash.get('theme') || cfg.ui.theme);
+  applyThemeDefaults(cfg.ui, query, hash);
   const bright = storedBrightness();
   applyBrightness(bright != null ? bright : cfg.ui.brightness);
 

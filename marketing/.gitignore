@@ -20,8 +20,9 @@
 # production
 /build
 
-# the touch UI, copied in by scripts/copy-demo.mjs
+# the touch UI and theme poster, copied in by scripts/copy-demo.mjs
 /public/demo/
+/public/layer1-themes.png
 
 # misc
 .DS_Store

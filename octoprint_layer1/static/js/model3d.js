@@ -92,7 +92,7 @@ const views = new Set();
 // redraw in the new colours when the theme changes
 if (typeof MutationObserver !== 'undefined') {
   new MutationObserver(() => views.forEach((v) => v.refresh()))
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-theme-name'] });
 }
 
 function readPalette(el) {

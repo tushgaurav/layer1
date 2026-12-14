@@ -109,7 +109,7 @@ from its OctoPrint printer profile.
   Layer1 on your phone.
 - **Full screen on phones**: More → Display → Full Screen hides the browser's address bar. On an
   iPhone, add Layer1 to the Home Screen instead.
-- **Dark and light themes**, tuned for small SPI panels, and touch calibration from the screen.
+- **Six themes**, each with a light and dark mode, and touch calibration from the screen.
 - **Fully offline**: fonts, icons and assets are bundled, so the Pi needs no internet.
 
 ## Setup

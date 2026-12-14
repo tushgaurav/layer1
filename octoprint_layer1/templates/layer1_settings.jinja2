@@ -198,6 +198,19 @@
     <div class="control-group">
         <label class="control-label">Theme</label>
         <div class="controls">
+            <select class="input-medium" data-bind="value: ui.themeName">
+                <option value="graphite">Graphite</option>
+                <option value="blueprint">Blueprint</option>
+                <option value="foundry">Foundry</option>
+                <option value="bloom">Bloom</option>
+                <option value="tide">Tide</option>
+                <option value="arcade">Arcade</option>
+            </select>
+        </div>
+    </div>
+    <div class="control-group">
+        <label class="control-label">Mode</label>
+        <div class="controls">
             <select class="input-medium" data-bind="value: ui.theme">
                 <option value="dark">Dark</option>
                 <option value="light">Light</option>
