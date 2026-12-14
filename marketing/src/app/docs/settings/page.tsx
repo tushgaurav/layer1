@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Code } from "@/components/docs/Code";
 
 export const metadata: Metadata = {
@@ -154,7 +155,12 @@ const GROUPS: { id: string; title: string; rows: Row[] }[] = [
       {
         key: "ui.themeName",
         def: "graphite",
-        text: "Choose graphite, blueprint, foundry, bloom, tide or arcade. Preview them in More → Display.",
+        text: (
+          <>
+            Choose graphite, blueprint, foundry, bloom, tide or arcade.{" "}
+            <Link href="/docs/themes">Compare the themes</Link>.
+          </>
+        ),
       },
       {
         key: "ui.theme",

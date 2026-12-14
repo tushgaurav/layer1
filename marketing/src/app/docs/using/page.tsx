@@ -92,10 +92,8 @@ export default function Using() {
           unpair.
         </li>
         <li>
-          In <strong>Display</strong>, tap the current theme to preview all six. Choose{" "}
-          <strong>Dark</strong> or <strong>Light</strong> to see every preview in that mode.
-          Each tap applies immediately. This screen remembers the theme and mode separately.
-          Display also has brightness, screen sleep and touch calibration. In a phone or tablet
+          <strong>Display:</strong> choose one of <Link href="/docs/themes">six themes</Link> in
+          dark or light mode, adjust brightness, set screen sleep or calibrate touch. In a phone or tablet
           browser, <strong>Full Screen</strong> hides the address bar. On an iPhone, add Layer1
           to the Home Screen instead and open it from there.
         </li>

@@ -888,6 +888,22 @@ button {
   align-items: center;
 }
 
+.screens__themes {
+  margin-top: 12px;
+}
+
+/* The six filament stripes across the top of the theme poster. */
+.screens__themes::before {
+  content: "";
+  width: 42px;
+  height: 18px;
+  margin: 0 4px;
+  transform: skew(-22deg);
+  background: linear-gradient(to right,
+    var(--signal) 7px, #70e3ff 7px 14px, #ff9147 14px 21px,
+    #ffadd5 21px 28px, #69efce 28px 35px, #ffdf55 35px);
+}
+
 .device {
   padding: clamp(10px, 1.2vw, 16px);
   border-radius: clamp(18px, 2vw, 28px);
@@ -1570,6 +1586,36 @@ button {
   line-height: 1.55;
   color: var(--ink-soft);
   text-wrap: pretty;
+}
+
+.docs-poster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 24px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+.docs-poster img {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--hair-light);
+  cursor: zoom-in;
+}
+
+.docs-poster span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.docs-poster small {
+  font-size: inherit;
+  color: var(--ink-2);
 }
 
 .docs-code {
