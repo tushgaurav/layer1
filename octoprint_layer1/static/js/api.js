@@ -28,6 +28,23 @@ export class ApiError extends Error {
 const pickTemp = (t) => (t ? { actual: t.actual ?? null, target: t.target ?? null } : { actual: null, target: null });
 const encPath = (p) => String(p).split('/').map(encodeURIComponent).join('/');
 
+/**
+ * OctoPrint's CSRF token, or '' when this browser has none. The cookie is named for the
+ * port and, under a reverse-proxy prefix, the path ("csrf_token_P5000", "csrf_token_P443_R|octoprint"),
+ * the same way OctoPrint's own client builds the name. OctoPrint sets it only when one of its
+ * pages loads, so the kiosk, which is never logged in to OctoPrint, has none.
+ */
+function csrfToken(base) {
+  const port = location.port || (location.protocol === 'https:' ? '443' : '80');
+  const root = base.replace(/\/+$/, '');
+  const name = `csrf_token_P${port}${root ? `_R${root.replace(/\//g, '|')}` : ''}`;
+  for (const part of document.cookie.split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return '';
+}
+
 /** Push-API `current`/`history` payload -> partial app status. */
 export function normalizeCurrent(c) {
   const out = {};
@@ -66,6 +83,14 @@ export class OctoClient extends Emitter {
 
   async request(method, path, body) {
     const headers = { 'X-Api-Key': this.apiKey };
+    // In a browser that is also logged in to OctoPrint, the session cookie wins over the key,
+    // and OctoPrint then wants the CSRF token on everything but GET ("CSRF validation failed",
+    // issue #18). Send it back the way OctoPrint's own page does. A request it accepts by key
+    // skips the check, so the header changes nothing there.
+    if (method !== 'GET') {
+      const token = csrfToken(this.base);
+      if (token) headers['X-CSRF-Token'] = token;
+    }
     const init = { method, headers, cache: 'no-store' };
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
